@@ -42,7 +42,8 @@
                                     <div class="text-center mt-3 mb-4 text-white-50">
                                         <div>
                                             <a href="index" class="d-inline-block auth-logo">
-                                                <img src="{{ URL::asset('/images/logo.png')}}" alt="" height="60">
+                                                <!-- <img src="{{ URL::asset('/images/logo.png')}}" alt="" height="60"> -->
+                                                 <img src="{{ URL::asset('build/logos/logo_bimoseno.png')}}" alt="" height="60">
                                             </a>
                                         </div>
                                         <!-- <p class="mt-3 fs-15 fw-medium">Sistem Informasi Input Sisa Stock</p> -->

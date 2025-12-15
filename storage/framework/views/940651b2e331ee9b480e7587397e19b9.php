@@ -37,28 +37,28 @@
 
                 <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('manage obat')): ?>
                 <li class="nav-item">
-                    <a href="/master-obat" class="nav-link"><i class="mdi mdi-pill-multiple"></i> Master Obat
+                    <a href="<?php echo e(route('master-obat.index')); ?>" class="nav-link"><i class="mdi mdi-pill-multiple"></i> Master Obat
                     </a>
                 </li>
                 <?php endif; ?>
 
                 <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('process mutasi')): ?>
                 <li class="nav-item">
-                    <a href="/transaksi-index" class="nav-link"><i class="mdi mdi-swap-horizontal"></i> Transaksi
+                    <a href="<?php echo e(route('transaksi.mutasi.index')); ?>" class="nav-link"><i class="mdi mdi-swap-horizontal"></i> Transaksi
                     </a>
                 </li>
                 <?php endif; ?>
 
                 <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('perform stock-opname')): ?>
                 <li class="nav-item">
-                    <a href="/stock-opname" class="nav-link"><i class="mdi mdi-package"></i> Input Sisa Stock
+                    <a href="<?php echo e(route('transaksi.stock-opname.index')); ?>" class="nav-link"><i class="mdi mdi-package"></i> Input Sisa Stock
                     </a>
                 </li>
                 <?php endif; ?>
 
                 <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('view reports')): ?>
                 <li class="nav-item">
-                    <a href="/laporan-perpetual" class="nav-link"><i class="mdi mdi-file"></i> Laporan Perpetual
+                    <a href="<?php echo e(route('laporan.perpetual.index')); ?>" class="nav-link"><i class="mdi mdi-file"></i> Laporan Perpetual
                     </a>
                 </li>
                 <?php endif; ?>
@@ -66,11 +66,11 @@
                 <?php if (\Illuminate\Support\Facades\Blade::check('role', 'super-admin')): ?>
                 <li class="menu-title"><span>Administration</span></li>
                 <li class="nav-item">
-                    <a href="/admin/users" class="nav-link"><i class="mdi mdi-account-multiple"></i> User Management
+                    <a href="<?php echo e(route('admin.users.index')); ?>" class="nav-link"><i class="mdi mdi-account-multiple"></i> User Management
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a href="/admin/roles" class="nav-link"><i class="mdi mdi-shield-account"></i> Role Management
+                    <a href="<?php echo e(route('admin.roles.index')); ?>" class="nav-link"><i class="mdi mdi-shield-account"></i> Role Management
                     </a>
                 </li>
                 <?php endif; ?>
