@@ -55,6 +55,15 @@
                         </div>
 
                         <div class="col-md-6">
+                            <label for="tipe" class="form-label">Tipe</label>
+                            <select class="form-select" id="tipe" name="tipe" required>
+                                <option value="">Pilih Tipe</option>
+                                <option value="OBAT" {{ old('tipe', 'OBAT') == 'OBAT' ? 'selected' : '' }}>OBAT</option>
+                                <option value="BMHP" {{ old('tipe') == 'BMHP' ? 'selected' : '' }}>BMHP</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
                             <label for="is_aktif" class="form-label">Status</label>
                             <select class="form-select" id="is_aktif" name="is_aktif" required>
                                 <option value="1" {{ old('is_aktif', 1) == 1 ? 'selected' : '' }}>Aktif</option>

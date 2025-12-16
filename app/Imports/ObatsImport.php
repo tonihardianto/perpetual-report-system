@@ -24,7 +24,10 @@ class ObatsImport implements ToModel, WithHeadingRow, WithUpserts
         return new Obat([
             'kode_obat'     => $row['kode_obat'],
             'nama_obat'     => $row['nama_obat'],
-            'satuan_terkecil' => 'PCS', // Nilai default, bisa disesuaikan
+            'satuan_terkecil' => $row['satuan_terkecil'] ?? 'PCS', // Nilai default jika tidak ada
+            'tipe'          => isset($row['tipe']) && in_array(strtoupper($row['tipe']), ['OBAT', 'BMHP']) 
+                               ? strtoupper($row['tipe']) 
+                               : 'OBAT', // Default ke OBAT jika tidak valid
             'is_aktif'      => true,    // Nilai default
         ]);
     }

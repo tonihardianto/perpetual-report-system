@@ -129,6 +129,7 @@
                         <thead class="table-light text-center">
                             <tr>
                                 <th class="text-center align-middle" rowspan="3" style="border:1px solid #999;">Nama Obat</th>
+                                <th class="text-center align-middle" rowspan="3" style="border:1px solid #999;">Tipe</th>
                                 <th class="text-center align-middle" rowspan="3" style="border:1px solid #999;">No. Batch</th>
                                 <th class="text-center align-middle" rowspan="3" style="border:1px solid #999;">Tgl ED</th>
                                 <th class="text-center align-middle" rowspan="3" style="border:1px solid #999;">Tgl Masuk</th>
@@ -190,6 +191,11 @@
                             @foreach ($reportData as $data)
                                 <tr>
                                     <td>{{ $data['obat_nama'] }}</td>
+                                    <td class="text-center">
+                                        <span class="badge {{ $data['obat_tipe'] == 'OBAT' ? 'bg-info' : 'bg-warning' }}" style="font-size: 9px;">
+                                            {{ $data['obat_tipe'] }}
+                                        </span>
+                                    </td>
                                     <td>{{ $data['batch_no'] }}</td>
                                     <td>{{ \Carbon\Carbon::parse($data['ed'])->format('d-m-Y') }}</td>
                                     <td>{{ \Carbon\Carbon::parse($data['tanggal_masuk'])->format('d-m-Y') }}</td>

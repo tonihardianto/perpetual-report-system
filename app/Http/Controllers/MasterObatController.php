@@ -48,6 +48,7 @@ class MasterObatController extends Controller
             'kode_obat' => 'required|string|max:50|unique:obat,kode_obat',
             'nama_obat' => 'required|string|max:255',
             'satuan_terkecil' => 'required|string|max:50',
+            'tipe' => 'required|in:OBAT,BMHP',
             'is_aktif' => 'required|boolean',
         ]);
 
@@ -84,6 +85,7 @@ class MasterObatController extends Controller
             'kode_obat' => 'required|string|max:50|unique:obat,kode_obat,' . $masterObat->id,
             'nama_obat' => 'required|string|max:255',
             'satuan_terkecil' => 'required|string|max:50',
+            'tipe' => 'required|in:OBAT,BMHP',
             'is_aktif' => 'required|boolean',
         ]);
 

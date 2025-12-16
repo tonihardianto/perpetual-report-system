@@ -54,11 +54,16 @@ class ReportService
                         ? $batch->obat->nama_obat 
                         : 'OBAT TIDAK DITEMUKAN (ID: ' . ($batch->obat_id ?? 'N/A') . ')'; 
             
+            $obatTipe = $batch->obat 
+                        ? $batch->obat->tipe 
+                        : 'OBAT';
+            
             $allMutations = $batch->transaksiMutasi ?? collect(); 
             $allMutations = $allMutations->sortBy('tanggal_transaksi'); 
 
             $currentData = [
                 'obat_nama' => $obatNama, 
+                'obat_tipe' => $obatTipe,
                 'batch_no' => $batch->nomor_batch,
                 'ed' => $batch->tanggal_ed->format('Y-m-d'),
                 'tanggal_masuk' => $batch->tanggal_masuk ? $batch->tanggal_masuk->format('Y-m-d') : '-',

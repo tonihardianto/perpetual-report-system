@@ -9,6 +9,7 @@
         
         <tr>
             <th rowspan="3" style="background:#ddebf7; border:1px solid #000;">Nama Obat</th>
+            <th rowspan="3" style="background:#ddebf7; border:1px solid #000;">Tipe</th>
             <th rowspan="3" style="background:#ddebf7; border:1px solid #000;">No. Batch</th>
             <th rowspan="3" style="background:#ddebf7; border:1px solid #000;">Tgl ED</th>
             <th rowspan="3" style="background:#ddebf7; border:1px solid #000;">Tgl Masuk</th>
@@ -54,6 +55,7 @@
         <?php $__currentLoopData = $reportData; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $data): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
             <tr>
                 <td style="border:1px solid #000;"><?php echo e($data['obat_nama']); ?></td>
+                <td style="border:1px solid #000; text-align: center;"><?php echo e($data['obat_tipe']); ?></td>
                 <td style="border:1px solid #000;"><?php echo e($data['batch_no']); ?></td>
                 <td style="border:1px solid #000;"><?php echo e(\Carbon\Carbon::parse($data['ed'])->format('d-m-Y')); ?></td>
                 <td style="border:1px solid #000;"><?php echo e(\Carbon\Carbon::parse($data['tanggal_masuk'])->format('d-m-Y')); ?></td>

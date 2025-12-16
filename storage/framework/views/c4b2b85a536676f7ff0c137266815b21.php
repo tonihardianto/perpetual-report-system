@@ -103,6 +103,7 @@
                             <tr>
                                 <th scope="col">Kode Obat</th>
                                 <th scope="col">Nama Obat</th>
+                                <th scope="col">Tipe</th>
                                 <!-- <th scope="col">Satuan</th> -->
                                 <th scope="col">Total Stok</th>
                                 <th scope="col">Status</th>
@@ -114,6 +115,12 @@
                                 <tr>
                                     <td><?php echo e($obat->kode_obat); ?></td>
                                     <td><?php echo e($obat->nama_obat); ?></td>
+                                    <td class="text-center">
+                                        <span class="badge <?php echo e($obat->tipe == 'OBAT' ? 'bg-info' : 'bg-warning'); ?>">
+                                            <?php echo e($obat->tipe); ?>
+
+                                        </span>
+                                    </td>
                                     <!-- <td><?php echo e($obat->satuan_terkecil); ?></td> -->
                                     <td class="fw-bold text-center"><?php echo e(number_format($obat->total_stock, 0)); ?></td>
                                     <td class="text-center">
@@ -171,6 +178,8 @@
                 <ul>
                     <li>Kolom A: <strong>kode_obat</strong></li>
                     <li>Kolom B: <strong>nama_obat</strong></li>
+                    <!-- <li>Kolom C: <strong>satuan_terkecil</strong> (opsional, default: PCS)</li> -->
+                    <li>Kolom C: <strong>tipe</strong> (OBAT atau BMHP, opsional, default: OBAT)</li>
                 </ul>
                 <p>Baris pertama (header) akan dilewati.</p>
 

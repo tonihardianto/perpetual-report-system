@@ -9,6 +9,7 @@
         {{-- HEADER BARIS 1 --}}
         <tr>
             <th rowspan="3" style="background:#ddebf7; border:1px solid #000;">Nama Obat</th>
+            <th rowspan="3" style="background:#ddebf7; border:1px solid #000;">Tipe</th>
             <th rowspan="3" style="background:#ddebf7; border:1px solid #000;">No. Batch</th>
             <th rowspan="3" style="background:#ddebf7; border:1px solid #000;">Tgl ED</th>
             <th rowspan="3" style="background:#ddebf7; border:1px solid #000;">Tgl Masuk</th>
@@ -53,6 +54,7 @@
         @foreach ($reportData as $data)
             <tr>
                 <td style="border:1px solid #000;">{{ $data['obat_nama'] }}</td>
+                <td style="border:1px solid #000; text-align: center;">{{ $data['obat_tipe'] }}</td>
                 <td style="border:1px solid #000;">{{ $data['batch_no'] }}</td>
                 <td style="border:1px solid #000;">{{ \Carbon\Carbon::parse($data['ed'])->format('d-m-Y') }}</td>
                 <td style="border:1px solid #000;">{{ \Carbon\Carbon::parse($data['tanggal_masuk'])->format('d-m-Y') }}</td>

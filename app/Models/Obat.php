@@ -12,6 +12,13 @@ class Obat extends Model
     // Sesuaikan nama tabel jika Anda menggunakan snake_case plural (e.g., obats)
     protected $table = 'obat'; 
     protected $guarded = ['id'];
+    protected $fillable = [
+        'kode_obat',
+        'nama_obat',
+        'satuan_terkecil',
+        'tipe',
+        'is_aktif',
+    ];
 
     public function batches()
     {
