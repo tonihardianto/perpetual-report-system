@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Obat;
+use App\Models\TransaksiMutasi;
 use App\Exports\LaporanPerpetualExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Services\ReportService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PerpetualReportController extends Controller
 {
@@ -37,9 +39,12 @@ class PerpetualReportController extends Controller
             \Log::info('Report Data:', ['count' => count($reportData), 'sample' => !empty($reportData) ? $reportData[0] : null]);
         }
 
-        $years = range(date('Y'), 2025); // Tahun laporan dari 2020 hingga tahun ini
+        // Generate years dynamically from earliest to latest transaction year
+        $minYear = TransaksiMutasi::selectRaw('MIN(YEAR(tanggal_transaksi)) as min_year')->value('min_year') ?? date('Y');
+        $maxYear = TransaksiMutasi::selectRaw('MAX(YEAR(tanggal_transaksi)) as max_year')->value('max_year') ?? date('Y');
+        $years = range($maxYear, $minYear); // Descending order (newest first)
         
-        return view('laporan.perpetual.index', compact('reportData', 'obats', 'tahun', 'years', 'obatIds'));
+        return view('laporan.perpetual.index', compact('reportData', 'obats', 'tahun', 'years', 'obatIds', 'selectedObats'));
     }
 
     public function export(Request $request)

@@ -1,8 +1,8 @@
-<?php $__env->startSection('title'); ?> Lakukan Stock Opname <?php $__env->stopSection(); ?>
+<?php $__env->startSection('title'); ?> Lakukan Input Sisa Stock <?php $__env->stopSection(); ?>
 <?php $__env->startSection('content'); ?>
 <?php $__env->startComponent('components.breadcrumb'); ?>
     <?php $__env->slot('li_1'); ?> Transaksi <?php $__env->endSlot(); ?>
-    <?php $__env->slot('title'); ?> Pilih Periode Stock Opname <?php $__env->endSlot(); ?>
+    <?php $__env->slot('title'); ?> Pilih Periode Input Sisa Stock <?php $__env->endSlot(); ?>
 <?php echo $__env->renderComponent(); ?>
 
 <div class="row justify-content-center">
@@ -51,7 +51,7 @@ unset($__errorArgs, $__bag); ?>
 
         <div class="card border-warning">
             <div class="card-body">
-                <h4 class="card-title mb-4 text-warning">2. Tutup Bulan Stock Opname</h4>
+                <h4 class="card-title mb-4 text-warning">2. Tutup Bulan Input Sisa Stock</h4>
                 <p class="text-muted">
                     Gunakan fitur ini setelah Anda selesai melakukan SO parsial. Sistem akan secara otomatis memproses semua obat yang tersisa (yang belum di-SO) pada periode yang dipilih, dengan asumsi stok fisik sama dengan stok sistem.
                     <br><strong>Tindakan ini akan mengunci periode tersebut.</strong>
