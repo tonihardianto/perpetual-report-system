@@ -63,15 +63,38 @@
                 </li>
                 <?php endif; ?>
 
-                <?php if (\Illuminate\Support\Facades\Blade::check('role', 'super-admin')): ?>
+                <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->any(['manage users', 'manage roles', 'view database-maintenance'])): ?>
                 <li class="menu-title"><span>Administration</span></li>
                 <li class="nav-item">
-                    <a href="<?php echo e(route('admin.users.index')); ?>" class="nav-link"><i class="mdi mdi-account-multiple"></i> User Management
+                    <a class="nav-link menu-link" href="#sidebarSettings" data-bs-toggle="collapse" role="button"
+                        aria-expanded="false" aria-controls="sidebarSettings">
+                        <i class="mdi mdi-cog-outline"></i> <span>Settings</span>
                     </a>
-                </li>
-                <li class="nav-item">
-                    <a href="<?php echo e(route('admin.roles.index')); ?>" class="nav-link"><i class="mdi mdi-shield-account"></i> Role Management
-                    </a>
+                    <div class="collapse menu-dropdown" id="sidebarSettings">
+                        <ul class="nav nav-sm flex-column">
+                            <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('manage users')): ?>
+                            <li class="nav-item">
+                                <a href="<?php echo e(route('admin.users.index')); ?>" class="nav-link">
+                                    <i class="mdi mdi-account-multiple"></i> User Management
+                                </a>
+                            </li>
+                            <?php endif; ?>
+                            <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('manage roles')): ?>
+                            <li class="nav-item">
+                                <a href="<?php echo e(route('admin.roles.index')); ?>" class="nav-link">
+                                    <i class="mdi mdi-shield-account"></i> Role Management
+                                </a>
+                            </li>
+                            <?php endif; ?>
+                            <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('view database-maintenance')): ?>
+                            <li class="nav-item">
+                                <a href="<?php echo e(route('admin.maintenance.index')); ?>" class="nav-link text-danger">
+                                    <i class="mdi mdi-database-remove"></i> Database Maintenance
+                                </a>
+                            </li>
+                            <?php endif; ?>
+                        </ul>
+                    </div>
                 </li>
                 <?php endif; ?>
 

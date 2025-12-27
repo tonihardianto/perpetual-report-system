@@ -37,11 +37,16 @@
                         <div class="mb-3">
                             <label class="form-label">Permissions <small class="text-muted">(Select all permissions for this role)</small></label>
                             
+                            <div class="mb-2">
+                                <button type="button" class="btn btn-sm btn-primary" onclick="selectAll()">
+                                    <i class="mdi mdi-checkbox-marked-outline"></i> Select All
+                                </button>
+                                <button type="button" class="btn btn-sm btn-secondary" onclick="deselectAll()">
+                                    <i class="mdi mdi-checkbox-blank-outline"></i> Deselect All
+                                </button>
+                            </div>
+                            
                             <div class="border rounded p-3">
-                                <div class="mb-3">
-                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="selectAll()">Select All</button>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="deselectAll()">Deselect All</button>
-                                </div>
 
                                 @foreach($permissions as $category => $perms)
                                     <div class="mb-3">
@@ -51,7 +56,7 @@
                                         <div class="ms-4">
                                             @foreach($perms as $permission)
                                                 <div class="form-check mb-2">
-                                                    <input class="form-check-input permission-checkbox" type="checkbox" name="permissions[]" value="{{ $permission->name }}" id="perm_{{ $permission->id }}" {{ $role->hasPermissionTo($permission->name) ? 'checked' : '' }}>
+                                                    <input class="form-check-input" type="checkbox" name="permissions[]" value="{{ $permission->name }}" id="perm_{{ $permission->id }}" {{ $role->hasPermissionTo($permission->name) ? 'checked' : '' }}>
                                                     <label class="form-check-label" for="perm_{{ $permission->id }}">
                                                         {{ $permission->name }}
                                                     </label>
@@ -78,12 +83,19 @@
     </div>
 </div>
 
+@section('script')
 <script>
 function selectAll() {
-    document.querySelectorAll('.permission-checkbox').forEach(cb => cb.checked = true);
+    document.querySelectorAll('input[name="permissions[]"]').forEach(checkbox => {
+        checkbox.checked = true;
+    });
 }
+
 function deselectAll() {
-    document.querySelectorAll('.permission-checkbox').forEach(cb => cb.checked = false);
+    document.querySelectorAll('input[name="permissions[]"]').forEach(checkbox => {
+        checkbox.checked = false;
+    });
 }
 </script>
+@endsection
 @endsection

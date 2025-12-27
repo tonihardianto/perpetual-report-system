@@ -26,6 +26,13 @@ class RolesAndPermissionsSeeder extends Seeder
             'export reports',
             'process mutasi',
             'manage settings',
+            // Database Maintenance Permissions
+            'view database-maintenance',
+            'backup database',
+            'delete backup',
+            'truncate transactions',
+            'truncate master-data',
+            'reset all-data',
         ];
 
         foreach ($permissions as $perm) {

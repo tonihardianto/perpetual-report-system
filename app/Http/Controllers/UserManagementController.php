@@ -11,7 +11,8 @@ class UserManagementController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(['auth', 'role:super-admin']);
+        $this->middleware('auth');
+        $this->middleware('permission:manage users');
     }
 
     public function index()

@@ -14,6 +14,7 @@ use App\Http\Controllers\TransaksiMasukController;
 use App\Http\Controllers\TransaksiKeluarController;
 use App\Http\Controllers\TransaksiMutasiController;
 use App\Http\Controllers\CloseBookController;
+use App\Http\Controllers\DatabaseMaintenanceController;
 
 
 Auth::routes();
@@ -114,21 +115,41 @@ Route::middleware('auth')->group(function () {
     // Route::get('/stok-opname', [StokOpnameController::class, 'index'])->name('stok-opname.index');
 
     // Admin — User management (assign roles)
-    Route::middleware(['role:super-admin'])->group(function () {
+    Route::middleware(['permission:manage users'])->group(function () {
         Route::get('admin/users', [App\Http\Controllers\UserManagementController::class, 'index'])->name('admin.users.index');
         Route::get('admin/users/create', [App\Http\Controllers\UserManagementController::class, 'create'])->name('admin.users.create');
         Route::post('admin/users', [App\Http\Controllers\UserManagementController::class, 'store'])->name('admin.users.store');
         Route::get('admin/users/{user}/edit', [App\Http\Controllers\UserManagementController::class, 'edit'])->name('admin.users.edit');
         Route::put('admin/users/{user}', [App\Http\Controllers\UserManagementController::class, 'update'])->name('admin.users.update');
         Route::delete('admin/users/{user}', [App\Http\Controllers\UserManagementController::class, 'destroy'])->name('admin.users.destroy');
+    });
 
-        // Role management (assign permissions)
+    // Admin — Role management (assign permissions)
+    Route::middleware(['permission:manage roles'])->group(function () {
         Route::get('admin/roles', [App\Http\Controllers\RoleManagementController::class, 'index'])->name('admin.roles.index');
         Route::get('admin/roles/create', [App\Http\Controllers\RoleManagementController::class, 'create'])->name('admin.roles.create');
         Route::post('admin/roles', [App\Http\Controllers\RoleManagementController::class, 'store'])->name('admin.roles.store');
         Route::get('admin/roles/{role}/edit', [App\Http\Controllers\RoleManagementController::class, 'edit'])->name('admin.roles.edit');
         Route::put('admin/roles/{role}', [App\Http\Controllers\RoleManagementController::class, 'update'])->name('admin.roles.update');
         Route::delete('admin/roles/{role}', [App\Http\Controllers\RoleManagementController::class, 'destroy'])->name('admin.roles.destroy');
+    });
+
+    // Admin — Database Maintenance
+    // Note: Controller has granular permission checks per method
+    Route::middleware(['permission:view database-maintenance|backup database|truncate transactions|truncate master-data|reset all-data'])->group(function () {
+        Route::get('admin/maintenance', [App\Http\Controllers\DatabaseMaintenanceController::class, 'index'])->name('admin.maintenance.index');
+        
+        // Backup & Restore
+        Route::post('admin/maintenance/backup', [App\Http\Controllers\DatabaseMaintenanceController::class, 'backup'])->name('admin.maintenance.backup');
+        Route::get('admin/maintenance/backup/download/{filename}', [App\Http\Controllers\DatabaseMaintenanceController::class, 'downloadBackup'])->name('admin.maintenance.backup.download');
+        Route::delete('admin/maintenance/backup/{filename}', [App\Http\Controllers\DatabaseMaintenanceController::class, 'deleteBackup'])->name('admin.maintenance.backup.delete');
+        
+        // Truncate Operations
+        Route::post('admin/maintenance/truncate-all', [App\Http\Controllers\DatabaseMaintenanceController::class, 'truncateTransactions'])->name('admin.maintenance.truncate.all');
+        Route::post('admin/maintenance/truncate-mutasi', [App\Http\Controllers\DatabaseMaintenanceController::class, 'truncateMutasiOnly'])->name('admin.maintenance.truncate.mutasi');
+        Route::post('admin/maintenance/truncate-so', [App\Http\Controllers\DatabaseMaintenanceController::class, 'truncateStockOpnameOnly'])->name('admin.maintenance.truncate.so');
+        Route::post('admin/maintenance/truncate-master-obat', [App\Http\Controllers\DatabaseMaintenanceController::class, 'truncateMasterObat'])->name('admin.maintenance.truncate.master');
+        Route::post('admin/maintenance/reset-all', [App\Http\Controllers\DatabaseMaintenanceController::class, 'truncateAll'])->name('admin.maintenance.reset.all');
     });
 });
 

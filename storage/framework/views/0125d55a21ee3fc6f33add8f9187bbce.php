@@ -34,6 +34,15 @@
                         <div class="mb-3">
                             <label class="form-label">Permissions <small class="text-muted">(Select permissions for this role)</small></label>
                             
+                            <div class="mb-2">
+                                <button type="button" class="btn btn-sm btn-primary" onclick="selectAll()">
+                                    <i class="mdi mdi-checkbox-marked-outline"></i> Select All
+                                </button>
+                                <button type="button" class="btn btn-sm btn-secondary" onclick="deselectAll()">
+                                    <i class="mdi mdi-checkbox-blank-outline"></i> Deselect All
+                                </button>
+                            </div>
+                            
                             <div class="border rounded p-3">
                                 <?php $__currentLoopData = $permissions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $category => $perms): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                     <div class="mb-3">
@@ -71,6 +80,22 @@
         </div>
     </div>
 </div>
+<?php $__env->stopSection(); ?>
+
+<?php $__env->startSection('script'); ?>
+<script>
+function selectAll() {
+    document.querySelectorAll('input[name="permissions[]"]').forEach(checkbox => {
+        checkbox.checked = true;
+    });
+}
+
+function deselectAll() {
+    document.querySelectorAll('input[name="permissions[]"]').forEach(checkbox => {
+        checkbox.checked = false;
+    });
+}
+</script>
 <?php $__env->stopSection(); ?>
 
 <?php echo $__env->make('layouts.master', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH /Users/toni/Apps/laravel/perpetual-report-system/resources/views/admin/roles/create.blade.php ENDPATH**/ ?>

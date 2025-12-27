@@ -36,6 +36,15 @@
                         <div class="mb-3">
                             <label class="form-label">Permissions <small class="text-muted">(Select permissions for this role)</small></label>
                             
+                            <div class="mb-2">
+                                <button type="button" class="btn btn-sm btn-primary" onclick="selectAll()">
+                                    <i class="mdi mdi-checkbox-marked-outline"></i> Select All
+                                </button>
+                                <button type="button" class="btn btn-sm btn-secondary" onclick="deselectAll()">
+                                    <i class="mdi mdi-checkbox-blank-outline"></i> Deselect All
+                                </button>
+                            </div>
+                            
                             <div class="border rounded p-3">
                                 @foreach($permissions as $category => $perms)
                                     <div class="mb-3">
@@ -71,4 +80,20 @@
         </div>
     </div>
 </div>
+@endsection
+
+@section('script')
+<script>
+function selectAll() {
+    document.querySelectorAll('input[name="permissions[]"]').forEach(checkbox => {
+        checkbox.checked = true;
+    });
+}
+
+function deselectAll() {
+    document.querySelectorAll('input[name="permissions[]"]').forEach(checkbox => {
+        checkbox.checked = false;
+    });
+}
+</script>
 @endsection

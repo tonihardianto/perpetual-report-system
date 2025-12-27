@@ -10,7 +10,8 @@ class RoleManagementController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(['auth','role:super-admin']);
+        $this->middleware('auth');
+        $this->middleware('permission:manage roles');
     }
 
     public function index()
@@ -22,10 +23,29 @@ class RoleManagementController extends Controller
     public function create()
     {
         $permissions = Permission::all()->groupBy(function($permission) {
-            // Group permissions by category (first word)
+            // Group permissions by category based on naming pattern
             $parts = explode(' ', $permission->name);
-            return $parts[0];
+            
+            // Special handling for compound names
+            if (count($parts) >= 2) {
+                // database-maintenance, master-data, etc
+                if (str_contains($permission->name, 'database-maintenance') || 
+                    str_contains($permission->name, 'database') || 
+                    str_contains($permission->name, 'backup')) {
+                    return 'Database Maintenance';
+                }
+                if (str_contains($permission->name, 'master-data')) {
+                    return 'Master Data';
+                }
+                if (str_contains($permission->name, 'stock-opname')) {
+                    return 'Stock Opname';
+                }
+            }
+            
+            // Default grouping by first word
+            return ucfirst($parts[0]);
         });
+        
         return view('admin.roles.create', compact('permissions'));
     }
 
@@ -49,10 +69,29 @@ class RoleManagementController extends Controller
     public function edit(Role $role)
     {
         $permissions = Permission::all()->groupBy(function($permission) {
-            // Group permissions by category (first word)
+            // Group permissions by category based on naming pattern
             $parts = explode(' ', $permission->name);
-            return $parts[0];
+            
+            // Special handling for compound names
+            if (count($parts) >= 2) {
+                // database-maintenance, master-data, etc
+                if (str_contains($permission->name, 'database-maintenance') || 
+                    str_contains($permission->name, 'database') || 
+                    str_contains($permission->name, 'backup')) {
+                    return 'Database Maintenance';
+                }
+                if (str_contains($permission->name, 'master-data')) {
+                    return 'Master Data';
+                }
+                if (str_contains($permission->name, 'stock-opname')) {
+                    return 'Stock Opname';
+                }
+            }
+            
+            // Default grouping by first word
+            return ucfirst($parts[0]);
         });
+        
         return view('admin.roles.edit', compact('role', 'permissions'));
     }
 

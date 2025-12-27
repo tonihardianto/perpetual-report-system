@@ -55,7 +55,7 @@
                         <div class="col-lg-12">
                             <div class="text-center">
                                 <p class="mb-0 text-muted">&copy;
-                                    <script>document.write(new Date().getFullYear())</script> Sistem Informasi Stock Opname.
+                                    <script>document.write(new Date().getFullYear())</script> Sistem Informasi Input Sisa Stock.
                                     Crafted with <i class="mdi mdi-heart text-danger"></i> by Someone
                                 </p>
                             </div>
