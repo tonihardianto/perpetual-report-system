@@ -19,7 +19,14 @@
     <div class="col-lg-12">
         <div class="card">
             <div class="card-header">
-                <h4 class="card-title mb-0">Input Data Penerimaan Obat</h4>
+                <div class="d-flex align-items-center">
+                    <h4 class="card-title mb-0 flex-grow-1">Input Data Penerimaan Obat</h4>
+                    <div class="flex-shrink-0">
+                        <a href="{{ route('transaksi.masuk.import') }}" class="btn btn-info btn-md">
+                            <i class="ri-file-excel-2-line align-bottom me-1"></i> Import dari Excel
+                        </a>
+                    </div>
+                </div>
             </div><div class="card-body">
                 @if (session('success'))
                     <div class="alert alert-success">{{ session('success') }}</div>

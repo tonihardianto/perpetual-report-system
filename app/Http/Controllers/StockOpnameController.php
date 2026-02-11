@@ -11,6 +11,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
+use App\Imports\StockOpnameImport;
+use App\Exports\StockOpnameTemplateExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class StockOpnameController extends Controller
 {
@@ -511,6 +514,179 @@ class StockOpnameController extends Controller
             DB::rollBack();
             Log::error('Error saat proses Tutup Bulan SO: ' . $e->getMessage() . ' Trace: ' . $e->getTraceAsString());
             return redirect()->back()->withInput()->with('error', 'Gagal memproses Tutup Bulan: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Download template Excel untuk import SO
+     */
+    public function downloadTemplate(Request $request)
+    {
+        $validated = $request->validate([
+            'periode' => 'required|date_format:Y-m',
+        ]);
+
+        $periode = $validated['periode'];
+        $periodeName = Carbon::createFromFormat('Y-m', $periode)->translatedFormat('F Y');
+        $filename = 'Template_Stock_Opname_' . str_replace(' ', '_', $periodeName) . '.xlsx';
+
+        return Excel::download(new StockOpnameTemplateExport($periode), $filename);
+    }
+
+    /**
+     * Form untuk upload file Excel import SO
+     */
+    public function importForm()
+    {
+        // Generate list periode seperti di create()
+        $allAvailableObatIds = Obat::where('is_aktif', true)
+            ->withSum(['batches as total_sisa_stok' => function($q) {
+                $q->where('sisa_stok', '>', 0);
+            }], 'sisa_stok')
+            ->having('total_sisa_stok', '>', 0)
+            ->pluck('id');
+
+        $donePeriods = StockOpnameHeader::select('bulan', 'tahun')->get();
+        $bulanTahun = [];
+        $currentDate = Carbon::now();
+
+        for ($i = 0; $i <= 12; $i++) {
+            $date = $currentDate->copy()->subMonths($i);
+            $bulan = $date->month;
+            $tahun = $date->year;
+            $value = $date->format('Y-m');
+            $label = $date->translatedFormat('F Y');
+
+            $isPartiallyDone = $donePeriods->where('bulan', $bulan)->where('tahun', '==', $tahun)->isNotEmpty();
+            $isFullyDone = false;
+
+            if ($isPartiallyDone) {
+                $remainingObatCount = Obat::whereIn('id', $allAvailableObatIds)
+                    ->whereDoesntHave('batches.stockOpnames', function ($query) use ($tahun, $bulan) {
+                        $query->whereYear('tanggal_opname', $tahun)->whereMonth('tanggal_opname', $bulan);
+                    })
+                    ->count();
+
+                if ($remainingObatCount === 0) {
+                    $isFullyDone = true;
+                }
+            }
+
+            $bulanTahun[] = [
+                'value' => $value,
+                'label' => $label,
+                'is_done' => $isPartiallyDone,
+                'is_fully_done' => $isFullyDone,
+                'disabled' => false, // Tetap bisa import meski sudah ada SO parsial
+            ];
+        }
+
+        return view('transaksi.stock-opname.import', compact('bulanTahun'));
+    }
+
+    /**
+     * Preview data dari Excel sebelum diproses
+     */
+    public function previewImport(Request $request)
+    {
+        $request->validate([
+            'periode' => 'required|date_format:Y-m',
+            'file' => 'required|mimes:xlsx,xls|max:5120', // Max 5MB
+        ]);
+
+        try {
+            $periode = $request->periode;
+            $file = $request->file('file');
+
+            // Parse Excel
+            $import = new StockOpnameImport($periode);
+            Excel::import($import, $file);
+
+            // Cek apakah ada error
+            if ($import->hasErrors()) {
+                $errors = $import->getErrors();
+                return redirect()->back()
+                    ->withInput()
+                    ->with('import_errors', $errors)
+                    ->with('error', 'Ditemukan ' . count($errors) . ' baris dengan kesalahan. Perbaiki dan upload ulang.');
+            }
+
+            $parsedData = $import->getParsedData();
+
+            if (empty($parsedData)) {
+                return redirect()->back()
+                    ->withInput()
+                    ->with('error', 'Tidak ada data valid yang ditemukan di file Excel.');
+            }
+
+            // Encode data untuk pass via form (alternative to session)
+            $encodedData = base64_encode(json_encode($parsedData));
+
+            return view('transaksi.stock-opname.preview-import', [
+                'data' => $parsedData,
+                'periode' => $periode,
+                'periodeName' => Carbon::createFromFormat('Y-m', $periode)->translatedFormat('F Y'),
+                'encodedData' => $encodedData,
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error preview import SO: ' . $e->getMessage());
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Gagal memproses file: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Proses import SO dari data yang sudah di-preview
+     */
+    public function processImport(Request $request)
+    {
+        // Validasi input
+        $request->validate([
+            'encoded_data' => 'required|string',
+            'periode' => 'required|string',
+        ]);
+
+        try {
+            // Decode data dari form
+            $parsedData = json_decode(base64_decode($request->encoded_data), true);
+            $periode = $request->periode;
+
+            if (!$parsedData || !is_array($parsedData)) {
+                return redirect()->route('transaksi.stock-opname.import')
+                    ->with('error', 'Data tidak valid. Silakan upload ulang file Excel.');
+            }
+        } catch (\Exception $e) {
+            return redirect()->route('transaksi.stock-opname.import')
+                ->with('error', 'Data tidak valid. Silakan upload ulang file Excel.');
+        }
+
+        try {
+            // Format data sesuai dengan format yang diharapkan oleh method process()
+            $opnameData = [];
+            foreach ($parsedData as $item) {
+                $opnameData[] = [
+                    'obat_id' => $item['obat_id'],
+                    'stok_tercatat_sistem' => $item['stok_tercatat_sistem'],
+                    'stok_fisik' => $item['stok_fisik'],
+                    'catatan' => $item['catatan'],
+                ];
+            }
+
+            // Buat request object untuk method process()
+            $processRequest = new Request([
+                'periode_so' => $periode,
+                'opname_data' => $opnameData,
+            ]);
+
+            // Panggil method process() yang sudah ada
+            return $this->process($processRequest);
+
+        } catch (\Exception $e) {
+            Log::error('Error process import SO: ' . $e->getMessage());
+            return redirect()->route('transaksi.stock-opname.import')
+                ->with('error', 'Gagal memproses import: ' . $e->getMessage());
         }
     }
 }

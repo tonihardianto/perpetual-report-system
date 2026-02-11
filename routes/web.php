@@ -53,6 +53,12 @@ Route::middleware('auth')->group(function () {
         Route::post('transaksi-masuk', [TransaksiMasukController::class, 'store'])->name('transaksi.masuk.store');
         Route::get('transaksi-keluar', [TransaksiKeluarController::class, 'create'])->name('transaksi.keluar.create');
         Route::post('transaksi-keluar', [TransaksiKeluarController::class, 'store'])->name('transaksi.keluar.store');
+        
+        // Import Transaksi Masuk Routes
+        Route::get('transaksi-masuk-import', [TransaksiMasukController::class, 'importForm'])->name('transaksi.masuk.import');
+        Route::get('transaksi-masuk-import/template', [TransaksiMasukController::class, 'downloadTemplate'])->name('transaksi.masuk.downloadTemplate');
+        Route::post('transaksi-masuk-import/preview', [TransaksiMasukController::class, 'previewImport'])->name('transaksi.masuk.previewImport');
+        Route::post('transaksi-masuk-import/process', [TransaksiMasukController::class, 'processImport'])->name('transaksi.masuk.processImport');
     });
     Route::middleware(['permission:view reports'])->group(function () {
         Route::get('laporan-perpetual', [PerpetualReportController::class, 'index'])->name('laporan.perpetual.index');
@@ -71,6 +77,12 @@ Route::middleware('auth')->group(function () {
         Route::post('stock-opname/process', [StockOpnameController::class, 'process'])->name('transaksi.stock-opname.process'); // Proses SO
         Route::get('stock-opname/{stockOpnameHeader}', [StockOpnameController::class, 'show'])->name('transaksi.stock-opname.show'); // Lihat Detail Riwayat
         Route::post('stock-opname/close-month', [StockOpnameController::class, 'closeMonth'])->name('transaksi.stock-opname.closeMonth'); // Tutup Bulan
+        
+        // Import SO Routes
+        Route::get('stock-opname-import', [StockOpnameController::class, 'importForm'])->name('transaksi.stock-opname.import'); // Form Import
+        Route::get('stock-opname-import/template', [StockOpnameController::class, 'downloadTemplate'])->name('transaksi.stock-opname.downloadTemplate'); // Download Template
+        Route::post('stock-opname-import/preview', [StockOpnameController::class, 'previewImport'])->name('transaksi.stock-opname.previewImport'); // Preview Import
+        Route::post('stock-opname-import/process', [StockOpnameController::class, 'processImport'])->name('transaksi.stock-opname.processImport'); // Process Import
     });
 
     Route::middleware(['permission:manage settings'])->group(function () {

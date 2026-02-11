@@ -98,7 +98,7 @@
 
                 {{-- Table --}}
                 <div class="table-responsive">
-                    <table class="table align-middle table-nowrap mb-0">
+                    <table class="table align-middle table-nowrap mb-0 table-sm table-hover table-striped">
                         <thead class="table-light text-center">
                             <tr>
                                 <th scope="col">Kode Obat</th>

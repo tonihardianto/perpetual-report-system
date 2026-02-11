@@ -58,7 +58,7 @@
 
                 <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('view reports')): ?>
                 <li class="nav-item">
-                    <a href="<?php echo e(route('laporan.perpetual.index')); ?>" class="nav-link"><i class="mdi mdi-file"></i> Laporan Perpetual
+                    <a href="<?php echo e(route('laporan.perpetual.index')); ?>" class="nav-link"><i class="mdi mdi-text-box-multiple"></i> Laporan Perpetual
                     </a>
                 </li>
                 <?php endif; ?>
@@ -89,7 +89,7 @@
                             <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('view database-maintenance')): ?>
                             <li class="nav-item">
                                 <a href="<?php echo e(route('admin.maintenance.index')); ?>" class="nav-link text-danger">
-                                    <i class="mdi mdi-database-remove"></i> Database Maintenance
+                                    <i class="mdi mdi-database-cog"></i> Database Maintenance
                                 </a>
                             </li>
                             <?php endif; ?>

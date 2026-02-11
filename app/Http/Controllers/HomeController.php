@@ -36,7 +36,76 @@ class HomeController extends Controller
 
     public function root()
     {
-        return view('pages-starter');
+        // Key Metrics
+        $totalObatAktif = \App\Models\Obat::where('is_aktif', true)->count();
+        $totalStok = \App\Models\BatchObat::sum('sisa_stok');
+        $totalNilaiInventory = \App\Models\BatchObat::selectRaw('SUM(sisa_stok * harga_beli_per_satuan) as total')
+            ->value('total') ?? 0;
+        
+        // Obat yang akan expired dalam 30 hari
+        $obatAkanExpired = \App\Models\BatchObat::where('sisa_stok', '>', 0)
+            ->whereBetween('tanggal_ed', [now(), now()->addDays(30)])
+            ->count();
+
+        // Recent Activities - 5 transaksi terakhir
+        $recentTransactions = \App\Models\TransaksiMutasi::with('batch.obat')
+            ->orderBy('tanggal_transaksi', 'desc')
+            ->orderBy('created_at', 'desc')
+            ->take(10)
+            ->get();
+
+        // Obat dengan stok minimum (stok < 10 unit)
+        $obatStokMinimum = \App\Models\Obat::where('is_aktif', true)
+            ->withSum(['batches as total_stok' => function($q) {
+                $q->where('sisa_stok', '>', 0);
+            }], 'sisa_stok')
+            ->having('total_stok', '<', 10)
+            ->having('total_stok', '>', 0)
+            ->orderBy('total_stok', 'asc')
+            ->take(5)
+            ->get();
+
+        // Obat yang sudah expired atau akan expired dalam 30 hari (untuk alert)
+        $alertExpired = \App\Models\BatchObat::where('sisa_stok', '>', 0)
+            ->where('tanggal_ed', '<=', now()->addDays(30))
+            ->with('obat')
+            ->orderBy('tanggal_ed', 'asc')
+            ->take(5)
+            ->get();
+
+        // Chart data - Transaksi 7 hari terakhir
+        $chartData = [];
+        $categories = [];
+        $seriesMasuk = [];
+        $seriesKeluar = [];
+        
+        for ($i = 6; $i >= 0; $i--) {
+            $date = now()->subDays($i);
+            $categories[] = $date->format('d M');
+            
+            $masuk = \App\Models\TransaksiMutasi::whereDate('tanggal_transaksi', $date)
+                ->where('tipe_transaksi', 'MASUK')
+                ->sum('jumlah_unit');
+            $seriesMasuk[] = $masuk;
+            
+            $keluar = \App\Models\TransaksiMutasi::whereDate('tanggal_transaksi', $date)
+                ->where('tipe_transaksi', 'KELUAR')
+                ->sum('jumlah_unit');
+            $seriesKeluar[] = abs($keluar);
+        }
+
+        return view('pages-starter', compact(
+            'totalObatAktif',
+            'totalStok',
+            'totalNilaiInventory',
+            'obatAkanExpired',
+            'recentTransactions',
+            'obatStokMinimum',
+            'alertExpired',
+            'categories',
+            'seriesMasuk',
+            'seriesKeluar'
+        ));
     }
 
     /*Language Translation*/

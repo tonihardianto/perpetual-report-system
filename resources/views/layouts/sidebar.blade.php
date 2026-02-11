@@ -58,7 +58,7 @@
 
                 @can('view reports')
                 <li class="nav-item">
-                    <a href="{{ route('laporan.perpetual.index') }}" class="nav-link"><i class="mdi mdi-file"></i> Laporan Perpetual
+                    <a href="{{ route('laporan.perpetual.index') }}" class="nav-link"><i class="mdi mdi-text-box-multiple"></i> Laporan Perpetual
                     </a>
                 </li>
                 @endcan
@@ -89,7 +89,7 @@
                             @can('view database-maintenance')
                             <li class="nav-item">
                                 <a href="{{ route('admin.maintenance.index') }}" class="nav-link text-danger">
-                                    <i class="mdi mdi-database-remove"></i> Database Maintenance
+                                    <i class="mdi mdi-database-cog"></i> Database Maintenance
                                 </a>
                             </li>
                             @endcan

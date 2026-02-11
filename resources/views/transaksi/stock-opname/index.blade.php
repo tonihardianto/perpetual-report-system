@@ -13,7 +13,12 @@
                 <div class="d-flex align-items-center mb-4">
                     <h4 class="card-title flex-grow-1">Daftar Periode Input Sisa Stock</h4>
                     <div class="flex-shrink-0">
-                        <a href="{{ route('transaksi.stock-opname.create') }}" class="btn btn-success"><i class="ri-add-line align-bottom me-1"></i> Lakukan SO Baru</a>
+                        <a href="{{ route('transaksi.stock-opname.import') }}" class="btn btn-info me-2">
+                            <i class="ri-file-excel-2-line align-bottom me-1"></i> Import dari Excel
+                        </a>
+                        <a href="{{ route('transaksi.stock-opname.create') }}" class="btn btn-success">
+                            <i class="ri-add-line align-bottom me-1"></i> Lakukan SO Baru
+                        </a>
                     </div>
                 </div>
                 
