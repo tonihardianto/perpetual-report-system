@@ -6,4 +6,4 @@
 <script src="<?php echo e(URL::asset('build/js/plugins.js')); ?>"></script>
 <?php echo $__env->yieldContent('script'); ?>
 <?php echo $__env->yieldContent('script-bottom'); ?>
-<?php /**PATH /Users/toni/Apps/laravel/perpetual-report-system/resources/views/layouts/vendor-scripts.blade.php ENDPATH**/ ?>
+<?php /**PATH /Users/toni/Apps/apotekv2/resources/views/layouts/vendor-scripts.blade.php ENDPATH**/ ?>

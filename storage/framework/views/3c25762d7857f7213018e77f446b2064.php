@@ -6,6 +6,9 @@
     <?php $__env->slot('title'); ?> Detail SO Periode <?php echo e(\Carbon\Carbon::create($stockOpnameHeader->tahun, $stockOpnameHeader->bulan)->translatedFormat('F Y')); ?> <?php $__env->endSlot(); ?>
 <?php echo $__env->renderComponent(); ?>
 
+<?php if(session('error')): ?>
+    <div class="alert alert-danger"><?php echo e(session('error')); ?></div>
+<?php endif; ?>
 <div class="row">
     <div class="col-lg-12">
         <div class="card">
@@ -13,6 +16,14 @@
                 <div class="d-flex align-items-center">
                     <h5 class="card-title flex-grow-1 mb-0">Daftar Obat yang Diproses</h5>
                     <div class="flex-shrink-0">
+                        <?php if($rollbackBlocker): ?>
+                            <button type="button" class="btn btn-outline-secondary" disabled title="<?php echo e($rollbackBlocker); ?>">Rollback SO</button>
+                        <?php else: ?>
+                            <form method="POST" action="<?php echo e(route('transaksi.stock-opname.rollback', $stockOpnameHeader)); ?>" class="d-inline" onsubmit="return confirm('Batalkan SO periode ini? Jurnal SO dihapus dan stok dikembalikan ke kondisi sebelum SO.')">
+                                <?php echo csrf_field(); ?>
+                                <button type="submit" class="btn btn-outline-danger">Rollback SO</button>
+                            </form>
+                        <?php endif; ?>
                         <a href="<?php echo e(route('transaksi.stock-opname.index')); ?>" class="btn btn-primary"><i class="ri-arrow-left-line align-bottom me-1"></i> Kembali ke Riwayat</a>
                     </div>
                 </div>
@@ -59,4 +70,4 @@
     </div>
 </div>
 <?php $__env->stopSection(); ?>
-<?php echo $__env->make('layouts.master', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH /Users/toni/Apps/laravel/perpetual-report-system/resources/views/transaksi/stock-opname/show.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('layouts.master', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH /Users/toni/Apps/apotekv2/resources/views/transaksi/stock-opname/show.blade.php ENDPATH**/ ?>

@@ -90,4 +90,4 @@
         </div>
     </nav>
 <?php endif; ?>
-<?php /**PATH /Users/toni/Apps/laravel/perpetual-report-system/vendor/laravel/framework/src/Illuminate/Pagination/resources/views/bootstrap-5.blade.php ENDPATH**/ ?>
+<?php /**PATH /Users/toni/Apps/apotekv2/vendor/laravel/framework/src/Illuminate/Pagination/resources/views/bootstrap-5.blade.php ENDPATH**/ ?>

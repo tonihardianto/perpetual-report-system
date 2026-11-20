@@ -1,5 +1,5 @@
 <?php $__env->startSection('title'); ?>
-    403 Forbidden
+    404 Not Found
 <?php $__env->stopSection(); ?>
 
 <?php $__env->startSection('body'); ?>
@@ -32,9 +32,9 @@
                                         class="error-basic-img move-animation">
                                 </div>
                                 <div class="mt-n4">
-                                    <h1 class="display-1 fw-medium">403</h1>
-                                    <h3 class="text-uppercase">Forbidden</h3>
-                                    <p class="text-muted mb-4">Anda tidak memiliki izin untuk mengakses halaman ini.</p>
+                                    <h1 class="display-1 fw-medium">404</h1>
+                                    <h3 class="text-uppercase">Not Found</h3>
+                                    <p class="text-muted mb-4">Halaman yang Anda cari tidak ditemukan.</p>
                                     <a href="<?php echo e(route('root')); ?>" class="btn btn-success"><i
                                             class="mdi mdi-home me-1"></i>Back to home</a>
                                 </div>
@@ -75,4 +75,4 @@
         <!-- particles app js -->
         <script src="<?php echo e(URL::asset('build/js/pages/particles.app.js')); ?>"></script>
     <?php $__env->stopSection(); ?>
-<?php echo $__env->make('layouts.master-without-nav', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH /Users/toni/Apps/laravel/perpetual-report-system/resources/views/errors/403.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('layouts.master-without-nav', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH /Users/toni/Apps/apotekv2/resources/views/errors/404.blade.php ENDPATH**/ ?>

@@ -128,4 +128,4 @@
 <!-- Left Sidebar End -->
 <!-- Vertical Overlay-->
 <div class="vertical-overlay"></div>
-<?php /**PATH /Users/toni/Apps/laravel/perpetual-report-system/resources/views/layouts/sidebar.blade.php ENDPATH**/ ?>
+<?php /**PATH /Users/toni/Apps/apotekv2/resources/views/layouts/sidebar.blade.php ENDPATH**/ ?>

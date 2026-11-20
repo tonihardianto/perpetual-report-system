@@ -24,6 +24,9 @@
                 <?php if(session('success')): ?>
                     <div class="alert alert-success"><?php echo e(session('success')); ?></div>
                 <?php endif; ?>
+                <?php if(session('error')): ?>
+                    <div class="alert alert-danger"><?php echo e(session('error')); ?></div>
+                <?php endif; ?>
 
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
@@ -49,6 +52,16 @@
                                     <td><?php echo e($header->tanggal_so_dilakukan ? $header->tanggal_so_dilakukan->format('d M Y, H:i') : '-'); ?></td>
                                     <td class="text-end">
                                         <a href="<?php echo e(route('transaksi.stock-opname.show', $header->id)); ?>" class="btn btn-sm btn-outline-primary">Lihat Detail</a>
+                                        <span onclick="event.stopPropagation()">
+                                        <?php if($header->rollback_blocker): ?>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" disabled title="<?php echo e($header->rollback_blocker); ?>">Rollback</button>
+                                        <?php else: ?>
+                                            <form method="POST" action="<?php echo e(route('transaksi.stock-opname.rollback', $header->id)); ?>" class="d-inline" onsubmit="return confirm('Batalkan SO periode ini? Jurnal SO dihapus dan stok dikembalikan ke kondisi sebelum SO.')">
+                                                <?php echo csrf_field(); ?>
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Rollback</button>
+                                            </form>
+                                        <?php endif; ?>
+                                        </span>
                                     </td>
                                 </tr>
                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
@@ -82,4 +95,4 @@
     });
 </script>
 <?php $__env->stopSection(); ?>
-<?php echo $__env->make('layouts.master', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH /Users/toni/Apps/laravel/perpetual-report-system/resources/views/transaksi/stock-opname/index.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('layouts.master', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH /Users/toni/Apps/apotekv2/resources/views/transaksi/stock-opname/index.blade.php ENDPATH**/ ?>

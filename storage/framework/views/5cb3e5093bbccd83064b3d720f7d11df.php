@@ -680,4 +680,4 @@
 
         </div><!-- /.modal-content -->
     </div><!-- /.modal-dialog -->
-</div><!-- /.modal --><?php /**PATH /Users/toni/Apps/laravel/perpetual-report-system/resources/views/layouts/topbar.blade.php ENDPATH**/ ?>
+</div><!-- /.modal --><?php /**PATH /Users/toni/Apps/apotekv2/resources/views/layouts/topbar.blade.php ENDPATH**/ ?>

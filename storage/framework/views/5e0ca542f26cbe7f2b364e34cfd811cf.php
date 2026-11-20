@@ -17,4 +17,4 @@
     </div>
 </div>
 <!-- end page title -->
-<?php /**PATH /Users/toni/Apps/laravel/perpetual-report-system/resources/views/components/breadcrumb.blade.php ENDPATH**/ ?>
+<?php /**PATH /Users/toni/Apps/apotekv2/resources/views/components/breadcrumb.blade.php ENDPATH**/ ?>

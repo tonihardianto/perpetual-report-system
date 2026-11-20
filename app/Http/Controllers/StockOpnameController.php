@@ -52,6 +52,7 @@ class StockOpnameController extends Controller
             } else {
                 $header->dynamic_status = 'Selesai Sebagian';
             }
+            $header->rollback_blocker = $header->rollbackBlocker();
             return $header;
         });
 
@@ -146,7 +147,9 @@ class StockOpnameController extends Controller
             // Group berdasarkan obat untuk menyederhanakan tampilan
             ->groupBy('batch.obat.nama_obat');
 
-        return view('transaksi.stock-opname.show', compact('stockOpnameHeader', 'detailSO'));
+        $rollbackBlocker = $stockOpnameHeader->rollbackBlocker();
+
+        return view('transaksi.stock-opname.show', compact('stockOpnameHeader', 'detailSO', 'rollbackBlocker'));
     }
 
     /**
@@ -242,6 +245,7 @@ class StockOpnameController extends Controller
         DB::beginTransaction();
         try {
             $processedObatIdsForHeader = [];
+            $header = null;
             foreach ($data['opname_data'] as $item) {
                 $obat = Obat::find($item['obat_id']);
                 
@@ -257,6 +261,8 @@ class StockOpnameController extends Controller
 
                 if ($stokTercatatDariForm == $stokFisik) continue;
                 $processedObatIdsForHeader[] = $obat->id;
+                $header ??= $this->findOrCreateHeader($bulanSO, $tahunSO);
+                $this->snapshotBatches($header, $obat);
                 
                 $totalReduksi = $currentTotalStock - $stokFisik; 
                 
@@ -273,7 +279,7 @@ class StockOpnameController extends Controller
                     
                     if ($qtyKurangi > 0) {
                         // Gunakan $closingDate (Akhir Bulan Ini)
-                        $transactionsCount += $this->createConsumptionEntries($batch, $qtyKurangi, $item['catatan'], $closingDate);
+                        $transactionsCount += $this->createConsumptionEntries($batch, $qtyKurangi, $item['catatan'], $closingDate, $header->id);
                         
                         $batch->sisa_stok -= $qtyKurangi;
                         $batch->save();
@@ -305,13 +311,13 @@ class StockOpnameController extends Controller
                     
                     if ($targetFinal > 0) {
                         // FASE 2: Mencatat PENYESUAIAN MASUK (Laporan Excel Bulan Ini). Gunakan $closingDate
-                        $transactionsCount += $this->createAdjustmentEntries($batch, $targetFinal, $item['catatan'], $closingDate);
+                        $transactionsCount += $this->createAdjustmentEntries($batch, $targetFinal, $item['catatan'], $closingDate, $header->id);
                         
                         // FASE 3: Mencatat PENYESUAIAN KELUAR (Jurnal Penutup). Gunakan $closingDate
-                        $transactionsCount += $this->createAdjustmentEntries($batch, $targetFinal * -1, $item['catatan'], $closingDate, 'Jurnal Penutup (Reversal)');
+                        $transactionsCount += $this->createAdjustmentEntries($batch, $targetFinal * -1, $item['catatan'], $closingDate, $header->id, 'Jurnal Penutup (Reversal)');
                         
                         // FASE 4: Mencatat MASUK (Jurnal Pembuka Bulan Depan). Gunakan $openingDate
-                        $transactionsCount += $this->createOpeningPurchaseEntries($batch, $targetFinal, $item['catatan'], $openingDate);
+                        $transactionsCount += $this->createOpeningPurchaseEntries($batch, $targetFinal, $item['catatan'], $openingDate, $header->id);
                     }
                 }
                 
@@ -322,17 +328,6 @@ class StockOpnameController extends Controller
                 }
             }
             
-            // Jika ada obat yang diproses, catat di header
-            if (!empty($processedObatIdsForHeader)) {
-                StockOpnameHeader::firstOrCreate(
-                    ['bulan' => $bulanSO, 'tahun' => $tahunSO],
-                    [
-                        'status' => 'Selesai',
-                        'tanggal_so_dilakukan' => now()
-                    ]
-                );
-            }
-
             DB::commit();
             return redirect()->route('transaksi.stock-opname.index')->with('success', "Proses Input Sisa Stock periode {$periode->translatedFormat('F Y')} selesai. Total {$transactionsCount} transaksi mutasi dicatat.");
 
@@ -344,7 +339,7 @@ class StockOpnameController extends Controller
     }
     
     // Helper function untuk FASE 1: KELUAR (Konsumsi)
-    private function createConsumptionEntries($batch, $qtyKeluar, $catatan, $date)
+    private function createConsumptionEntries($batch, $qtyKeluar, $catatan, $date, $headerId)
     {
         $hppUnit = $batch->harga_beli_per_satuan;
         $totalHpp = $qtyKeluar * $hppUnit;
@@ -358,12 +353,13 @@ class StockOpnameController extends Controller
             'total_hpp' => $totalHpp * -1,
             'referensi' => 'SO-' . $date->format('YmdHi'),
             'keterangan' => 'Konsumsi (Kerugian/Loss) dari SO: ' . $catatan,
+            'stock_opname_header_id' => $headerId,
         ]);
         return 1;
     }
     
     // Helper function untuk FASE 2 & 3: PENYESUAIAN (MASUK & KELUAR)
-    private function createAdjustmentEntries($batch, $qty, $catatan, $date, $tipe = 'Sisa Fisik untuk Reporting')
+    private function createAdjustmentEntries($batch, $qty, $catatan, $date, $headerId, $tipe = 'Sisa Fisik untuk Reporting')
     {
         $nilai = $qty * $batch->harga_beli_per_satuan;
         $referensi = 'SO-' . $date->format('YmdHi');
@@ -379,6 +375,7 @@ class StockOpnameController extends Controller
                 'selisih' => $qty, 
                 'nilai_selisih' => $nilai,
                 'catatan' => $catatan . " (Alokasi Sisa Fisik)",
+                'stock_opname_header_id' => $headerId,
             ]);
         }
 
@@ -391,12 +388,13 @@ class StockOpnameController extends Controller
             'total_hpp' => $nilai,
             'referensi' => $referensi,
             'keterangan' => 'Sisa Stok Stok (' . $tipe . '): ' . $catatan,
+            'stock_opname_header_id' => $headerId,
         ]);
         return 1;
     }
     
     // Helper function untuk FASE 4: MASUK (Jurnal Pembuka)
-    private function createOpeningPurchaseEntries($batch, $qtyMasuk, $catatan, $date)
+    private function createOpeningPurchaseEntries($batch, $qtyMasuk, $catatan, $date, $headerId)
     {
         $hppUnit = $batch->harga_beli_per_satuan;
         $totalHpp = $qtyMasuk * $hppUnit;
@@ -410,8 +408,66 @@ class StockOpnameController extends Controller
             'total_hpp' => $totalHpp,
             'referensi' => 'OP-SO-' . $date->format('YmdHi'),
             'keterangan' => 'Pembelian Awal (Stok Awal Bulan) dari SO sebelumnya: ' . $catatan,
+            'stock_opname_header_id' => $headerId,
         ]);
         return 1;
+    }
+
+    private function findOrCreateHeader(int $bulan, int $tahun): StockOpnameHeader
+    {
+        return StockOpnameHeader::firstOrCreate(
+            ['bulan' => $bulan, 'tahun' => $tahun],
+            ['status' => 'Selesai', 'tanggal_so_dilakukan' => now()]
+        );
+    }
+
+    private function snapshotBatches(StockOpnameHeader $header, Obat $obat): void
+    {
+        foreach ($obat->batches()->get() as $batch) {
+            DB::table('stock_opname_snapshots')->insertOrIgnore([
+                'stock_opname_header_id' => $header->id,
+                'batch_id' => $batch->id,
+                'sisa_stok_sebelum' => $batch->sisa_stok,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+    }
+
+    /**
+     * Batalkan seluruh SO satu periode: hapus jurnal & riwayat, kembalikan sisa_stok batch.
+     */
+    public function rollback(StockOpnameHeader $stockOpnameHeader)
+    {
+        $label = Carbon::create($stockOpnameHeader->tahun, $stockOpnameHeader->bulan)->translatedFormat('F Y');
+
+        try {
+            DB::transaction(function () use ($stockOpnameHeader) {
+                $header = StockOpnameHeader::lockForUpdate()->findOrFail($stockOpnameHeader->id);
+
+                if ($reason = $header->rollbackBlocker()) {
+                    throw new \DomainException($reason);
+                }
+
+                $snapshots = DB::table('stock_opname_snapshots')->where('stock_opname_header_id', $header->id)->get();
+                foreach ($snapshots as $snap) {
+                    BatchObat::where('id', $snap->batch_id)->update(['sisa_stok' => $snap->sisa_stok_sebelum]);
+                }
+
+                TransaksiMutasi::where('stock_opname_header_id', $header->id)->delete();
+                StockOpname::where('stock_opname_header_id', $header->id)->delete();
+                DB::table('stock_opname_snapshots')->where('stock_opname_header_id', $header->id)->delete();
+                $header->delete();
+            });
+        } catch (\DomainException $e) {
+            return redirect()->back()->with('error', "Rollback SO {$label} ditolak: " . $e->getMessage());
+        } catch (\Exception $e) {
+            Log::error('Error rollback SO: ' . $e->getMessage() . ' Trace: ' . $e->getTraceAsString());
+            return redirect()->back()->with('error', 'Gagal rollback SO: ' . $e->getMessage());
+        }
+
+        Log::info("SO {$label} di-rollback oleh " . auth()->user()->name);
+        return redirect()->route('transaksi.stock-opname.index')->with('success', "SO periode {$label} berhasil dibatalkan. Stok dikembalikan.");
     }
 
     /**
@@ -458,6 +514,8 @@ class StockOpnameController extends Controller
 
         DB::beginTransaction();
         try {
+            $header = $this->findOrCreateHeader($bulanSO, $tahunSO);
+
             foreach ($remainingObats as $obat) {
                 $stokFisik = $obat->batches()->sum('sisa_stok');
 
@@ -490,22 +548,16 @@ class StockOpnameController extends Controller
                     
                     if ($targetFinal > 0) {
                         // FASE 2: Mencatat PENYESUAIAN MASUK (Laporan Excel Bulan Ini).
-                        $transactionsCount += $this->createAdjustmentEntries($batch, $targetFinal, 'Tutup Bulan Otomatis', $closingDate);
+                        $transactionsCount += $this->createAdjustmentEntries($batch, $targetFinal, 'Tutup Bulan Otomatis', $closingDate, $header->id);
                         
                         // FASE 3: Mencatat PENYESUAIAN KELUAR (Jurnal Penutup).
-                        $transactionsCount += $this->createAdjustmentEntries($batch, $targetFinal * -1, 'Tutup Bulan Otomatis', $closingDate, 'Jurnal Penutup (Reversal)');
+                        $transactionsCount += $this->createAdjustmentEntries($batch, $targetFinal * -1, 'Tutup Bulan Otomatis', $closingDate, $header->id, 'Jurnal Penutup (Reversal)');
                         
                         // FASE 4: Mencatat MASUK (Jurnal Pembuka Bulan Depan).
-                        $transactionsCount += $this->createOpeningPurchaseEntries($batch, $targetFinal, 'Tutup Bulan Otomatis', $openingDate);
+                        $transactionsCount += $this->createOpeningPurchaseEntries($batch, $targetFinal, 'Tutup Bulan Otomatis', $openingDate, $header->id);
                     }
                 }
             }
-
-            // Catat di header bahwa SO periode ini sudah dilakukan
-            StockOpnameHeader::firstOrCreate(
-                ['bulan' => $bulanSO, 'tahun' => $tahunSO],
-                ['status' => 'Selesai', 'tanggal_so_dilakukan' => now()]
-            );
 
             DB::commit();
             return redirect()->route('transaksi.stock-opname.index')->with('success', "Tutup bulan untuk periode {$periode->translatedFormat('F Y')} berhasil. " . $remainingObats->count() . " obat sisa telah diproses secara otomatis.");

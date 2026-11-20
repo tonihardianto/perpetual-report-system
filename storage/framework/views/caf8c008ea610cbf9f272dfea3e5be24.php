@@ -10,4 +10,4 @@
 <!-- custom Css-->
 <link href="<?php echo e(URL::asset('build/css/custom.min.css')); ?>"  rel="stylesheet" type="text/css" />
 
-<?php /**PATH /Users/toni/Apps/laravel/perpetual-report-system/resources/views/layouts/head-css.blade.php ENDPATH**/ ?>
+<?php /**PATH /Users/toni/Apps/apotekv2/resources/views/layouts/head-css.blade.php ENDPATH**/ ?>

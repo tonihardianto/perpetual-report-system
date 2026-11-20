@@ -7,6 +7,9 @@
     @slot('title') Detail SO Periode {{ \Carbon\Carbon::create($stockOpnameHeader->tahun, $stockOpnameHeader->bulan)->translatedFormat('F Y') }} @endslot
 @endcomponent
 
+@if (session('error'))
+    <div class="alert alert-danger">{{ session('error') }}</div>
+@endif
 <div class="row">
     <div class="col-lg-12">
         <div class="card">
@@ -14,6 +17,14 @@
                 <div class="d-flex align-items-center">
                     <h5 class="card-title flex-grow-1 mb-0">Daftar Obat yang Diproses</h5>
                     <div class="flex-shrink-0">
+                        @if($rollbackBlocker)
+                            <button type="button" class="btn btn-outline-secondary" disabled title="{{ $rollbackBlocker }}">Rollback SO</button>
+                        @else
+                            <form method="POST" action="{{ route('transaksi.stock-opname.rollback', $stockOpnameHeader) }}" class="d-inline" onsubmit="return confirm('Batalkan SO periode ini? Jurnal SO dihapus dan stok dikembalikan ke kondisi sebelum SO.')">
+                                @csrf
+                                <button type="submit" class="btn btn-outline-danger">Rollback SO</button>
+                            </form>
+                        @endif
                         <a href="{{ route('transaksi.stock-opname.index') }}" class="btn btn-primary"><i class="ri-arrow-left-line align-bottom me-1"></i> Kembali ke Riwayat</a>
                     </div>
                 </div>

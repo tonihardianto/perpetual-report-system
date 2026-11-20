@@ -25,6 +25,9 @@
                 @if (session('success'))
                     <div class="alert alert-success">{{ session('success') }}</div>
                 @endif
+                @if (session('error'))
+                    <div class="alert alert-danger">{{ session('error') }}</div>
+                @endif
 
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
@@ -50,6 +53,16 @@
                                     <td>{{ $header->tanggal_so_dilakukan ? $header->tanggal_so_dilakukan->format('d M Y, H:i') : '-' }}</td>
                                     <td class="text-end">
                                         <a href="{{ route('transaksi.stock-opname.show', $header->id) }}" class="btn btn-sm btn-outline-primary">Lihat Detail</a>
+                                        <span onclick="event.stopPropagation()">
+                                        @if($header->rollback_blocker)
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" disabled title="{{ $header->rollback_blocker }}">Rollback</button>
+                                        @else
+                                            <form method="POST" action="{{ route('transaksi.stock-opname.rollback', $header->id) }}" class="d-inline" onsubmit="return confirm('Batalkan SO periode ini? Jurnal SO dihapus dan stok dikembalikan ke kondisi sebelum SO.')">
+                                                @csrf
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Rollback</button>
+                                            </form>
+                                        @endif
+                                        </span>
                                     </td>
                                 </tr>
                             @empty

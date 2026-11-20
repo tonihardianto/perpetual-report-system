@@ -798,4 +798,4 @@
         </div>
     </div>
 </div>
-<?php /**PATH /Users/toni/Apps/laravel/perpetual-report-system/resources/views/layouts/customizer.blade.php ENDPATH**/ ?>
+<?php /**PATH /Users/toni/Apps/apotekv2/resources/views/layouts/customizer.blade.php ENDPATH**/ ?>

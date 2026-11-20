@@ -12,4 +12,4 @@
         </div>
     </div>
 </footer>
-<?php /**PATH /Users/toni/Apps/laravel/perpetual-report-system/resources/views/layouts/footer.blade.php ENDPATH**/ ?>
+<?php /**PATH /Users/toni/Apps/apotekv2/resources/views/layouts/footer.blade.php ENDPATH**/ ?>
