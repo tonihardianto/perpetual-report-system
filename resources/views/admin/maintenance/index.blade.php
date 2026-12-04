@@ -511,6 +511,8 @@
 @endsection
 
 @section('script')
+<!-- SweetAlert2 harus dimuat sebelum script di bawah (popup pesan dijalankan saat halaman dimuat) -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     // Backup with Progress Indicator
     function startBackup() {
@@ -748,7 +750,7 @@
         Swal.fire({
             icon: 'success',
             title: 'Berhasil!',
-            text: '{{ session('success') }}',
+            text: @json(session('success')),
             confirmButtonColor: '#28a745'
         });
     @endif
@@ -757,13 +759,11 @@
         Swal.fire({
             icon: 'error',
             title: 'Gagal!',
-            text: '{{ session('error') }}',
+            text: @json(session('error')),
             confirmButtonColor: '#dc3545'
         });
     @endif
 </script>
 
-<!-- SweetAlert2 -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="{{ URL::asset('build/js/app.js') }}"></script>
 @endsection

@@ -122,6 +122,15 @@ class HapusTransaksiBulananTest extends TestCase
             ->assertSee('HAPUS 2026-12');
     }
 
+    public function test_pesan_penolakan_tampil_setelah_sweetalert_dimuat(): void
+    {
+        auth()->user()->givePermissionTo(Permission::firstOrCreate(['name' => 'view database-maintenance', 'guard_name' => 'web']));
+
+        $this->from(route('admin.maintenance.index'))->followingRedirects()->post(route('admin.maintenance.hapus.bulan'), [
+            'periode' => '2026-11', 'confirmation' => 'HAPUS 2026-11',
+        ])->assertOk()->assertSeeInOrder(['sweetalert2@11"></script>', 'Swal.fire', 'Hapus dulu data Desember 2026'], false);
+    }
+
     public function test_konfirmasi_salah_tidak_menghapus(): void
     {
         $this->hapus('2026-12', 'HAPUS 2026-11')->assertSessionHas('error');
