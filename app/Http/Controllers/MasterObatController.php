@@ -32,6 +32,17 @@ class MasterObatController extends Controller
     }
 
     /**
+     * Download Master Obat ke Excel (mengikuti filter pencarian).
+     */
+    public function export(Request $request)
+    {
+        return Excel::download(
+            new \App\Exports\MasterObatExport($request->input('search')),
+            'master-obat-' . now()->format('Ymd-His') . '.xlsx'
+        );
+    }
+
+    /**
      * Menampilkan form untuk membuat Obat baru.
      */
     public function create()

@@ -37,6 +37,9 @@
                     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#importModal">
                         <i class="ri-upload-2-line align-bottom me-1"></i> Import Excel
                     </button>
+                    <a href="{{ route('master-obat.export', request()->only('search')) }}" class="btn btn-soft-success">
+                        <i class="ri-download-2-line align-bottom me-1"></i> Download Excel
+                    </a>
                     <a href="{{ route('master-obat.create') }}" class="btn btn-success">
                         <i class="ri-add-line align-bottom me-1"></i> Tambah Obat Baru
                     </a>

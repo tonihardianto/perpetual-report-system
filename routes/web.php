@@ -41,6 +41,8 @@ Route::middleware('auth')->group(function () {
     // 🧱 Master Obat
     // =====================================================
     Route::middleware(['permission:manage obat'])->group(function () {
+        // Harus di atas resource, kalau tidak 'export' tertangkap sebagai {master_obat}
+        Route::get('master-obat/export', [MasterObatController::class, 'export'])->name('master-obat.export');
         Route::resource('master-obat', MasterObatController::class);
         Route::post('master-obat/import', [MasterObatController::class, 'import'])->name('master-obat.import');
     });
