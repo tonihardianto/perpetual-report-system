@@ -85,8 +85,7 @@ class InventoryService
             return true;
         } catch (\Exception $e) {
             DB::rollBack();
-            // Biasanya log error $e
-            return false;
+            throw $e; // pesan asli (mis. periode sudah di-SO) ditampilkan oleh controller
         }
     }
 }

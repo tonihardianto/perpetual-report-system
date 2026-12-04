@@ -78,9 +78,10 @@ class StockOpnameRollbackTest extends TestCase
     {
         $header = $this->doSo();
         Carbon::setTestNow(now()->addMinute());
-        TransaksiMutasi::create([
+        // Aplikasi kini menolak transaksi di bulan yang sudah di-SO; simulasikan data lama yang sudah terlanjur ada.
+        \Illuminate\Support\Facades\DB::table('transaksi_mutasi')->insert([
             'batch_id' => $this->batch->id, 'tanggal_transaksi' => '2026-10-20', 'tipe_transaksi' => 'KELUAR',
-            'jumlah_unit' => -1, 'harga_pokok_unit' => 100, 'total_hpp' => -100,
+            'jumlah_unit' => -1, 'harga_pokok_unit' => 100, 'total_hpp' => -100, 'created_at' => now(), 'updated_at' => now(),
         ]);
 
         $this->post(route('transaksi.stock-opname.rollback', $header))->assertSessionHas('error');
