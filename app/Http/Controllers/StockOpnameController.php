@@ -263,7 +263,8 @@ class StockOpnameController extends Controller
                 $processedObatIdsForHeader[] = $obat->id;
                 $header ??= $this->findOrCreateHeader($bulanSO, $tahunSO);
                 $this->snapshotBatches($header, $obat);
-                
+                $sisaSebelum = $obat->batches()->pluck('sisa_stok', 'id');
+
                 $totalReduksi = $currentTotalStock - $stokFisik; 
                 
                 $batchesFIFO = $obat->batches()->where('sisa_stok', '>', 0)->orderBy('created_at', 'asc')->orderBy('id', 'asc')->get();
@@ -326,6 +327,8 @@ class StockOpnameController extends Controller
                     $batch->sisa_stok = $alokasiAkhir[$batch->id] ?? 0;
                     $batch->save();
                 }
+
+                $this->recordAudit($obat, $sisaSebelum, $item['catatan'], $closingDate, $header->id);
             }
             
             DB::commit();
@@ -363,21 +366,6 @@ class StockOpnameController extends Controller
     {
         $nilai = $qty * $batch->harga_beli_per_satuan;
         $referensi = 'SO-' . $date->format('YmdHi');
-        $isMasuk = $qty > 0;
-        
-        if ($isMasuk) {
-             // Hanya catat Audit Trail untuk entri MASUK/Reporting (Fase 2)
-             StockOpname::create([
-                'batch_id' => $batch->id,
-                'tanggal_opname' => $date->toDateString(),
-                'stok_tercatat_sistem' => $batch->sisa_stok, 
-                'stok_fisik' => $batch->sisa_stok + $qty, 
-                'selisih' => $qty, 
-                'nilai_selisih' => $nilai,
-                'catatan' => $catatan . " (Alokasi Sisa Fisik)",
-                'stock_opname_header_id' => $headerId,
-            ]);
-        }
 
         TransaksiMutasi::create([
             'batch_id' => $batch->id,
@@ -411,6 +399,28 @@ class StockOpnameController extends Controller
             'stock_opname_header_id' => $headerId,
         ]);
         return 1;
+    }
+
+    // Audit trail SO per batch: stok sebelum vs sesudah SO. Dipakai halaman detail,
+    // status periode, template, dan Tutup Bulan untuk tahu obat mana yang sudah di-SO.
+    private function recordAudit(Obat $obat, $sisaSebelum, $catatan, Carbon $date, int $headerId): void
+    {
+        foreach ($obat->batches()->get() as $batch) {
+            $sebelum = (int) ($sisaSebelum[$batch->id] ?? 0);
+            $sesudah = (int) $batch->sisa_stok;
+            if ($sebelum === 0 && $sesudah === 0) continue;
+
+            StockOpname::create([
+                'batch_id' => $batch->id,
+                'tanggal_opname' => $date->toDateString(),
+                'stok_tercatat_sistem' => $sebelum,
+                'stok_fisik' => $sesudah,
+                'selisih' => $sesudah - $sebelum,
+                'nilai_selisih' => ($sesudah - $sebelum) * $batch->harga_beli_per_satuan,
+                'catatan' => $catatan,
+                'stock_opname_header_id' => $headerId,
+            ]);
+        }
     }
 
     private function findOrCreateHeader(int $bulan, int $tahun): StockOpnameHeader
@@ -521,6 +531,7 @@ class StockOpnameController extends Controller
 
                 // Jika tidak ada stok, lewati (seharusnya tidak terjadi karena query awal)
                 if ($stokFisik <= 0) continue;
+                $sisaSebelum = $obat->batches()->pluck('sisa_stok', 'id');
 
                 // Karena tidak ada selisih, FASE 1 (Konsumsi) tidak ada.
                 // Langsung ke FASE 2, 3, 4 (Rolling Stok)
@@ -557,6 +568,8 @@ class StockOpnameController extends Controller
                         $transactionsCount += $this->createOpeningPurchaseEntries($batch, $targetFinal, 'Tutup Bulan Otomatis', $openingDate, $header->id);
                     }
                 }
+
+                $this->recordAudit($obat, $sisaSebelum, 'Tutup Bulan Otomatis', $closingDate, $header->id);
             }
 
             DB::commit();
