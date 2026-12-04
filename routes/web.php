@@ -160,6 +160,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('admin/maintenance/backup/{filename}', [App\Http\Controllers\DatabaseMaintenanceController::class, 'deleteBackup'])->name('admin.maintenance.backup.delete');
         
         // Truncate Operations
+        Route::post('admin/maintenance/hapus-bulan', [App\Http\Controllers\DatabaseMaintenanceController::class, 'hapusBulan'])->name('admin.maintenance.hapus.bulan');
         Route::post('admin/maintenance/truncate-all', [App\Http\Controllers\DatabaseMaintenanceController::class, 'truncateTransactions'])->name('admin.maintenance.truncate.all');
         Route::post('admin/maintenance/truncate-mutasi', [App\Http\Controllers\DatabaseMaintenanceController::class, 'truncateMutasiOnly'])->name('admin.maintenance.truncate.mutasi');
         Route::post('admin/maintenance/truncate-so', [App\Http\Controllers\DatabaseMaintenanceController::class, 'truncateStockOpnameOnly'])->name('admin.maintenance.truncate.so');

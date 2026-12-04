@@ -16,7 +16,7 @@ class DatabaseMaintenanceController extends Controller
         $this->middleware('permission:view database-maintenance')->only(['index']);
         $this->middleware('permission:backup database')->only(['backup']);
         $this->middleware('permission:delete backup')->only(['deleteBackup']);
-        $this->middleware('permission:truncate transactions')->only(['truncateTransactions', 'truncateMutasiOnly', 'truncateStockOpnameOnly']);
+        $this->middleware('permission:truncate transactions')->only(['truncateTransactions', 'truncateMutasiOnly', 'truncateStockOpnameOnly', 'hapusBulan']);
         $this->middleware('permission:truncate master-data')->only(['truncateMasterObat']);
         $this->middleware('permission:reset all-data')->only(['truncateAll']);
     }
@@ -55,7 +55,9 @@ class DatabaseMaintenanceController extends Controller
             });
         }
 
-        return view('admin.maintenance.index', compact('stats', 'backups'));
+        $bulanTransaksi = app(\App\Services\HapusTransaksiBulanan::class)->daftarBulan();
+
+        return view('admin.maintenance.index', compact('stats', 'backups', 'bulanTransaksi'));
     }
 
     /**
@@ -224,13 +226,14 @@ class DatabaseMaintenanceController extends Controller
             DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
             // Truncate tabel-tabel transaksi secara berurutan
-            DB::table('transaksi_mutasi')->truncate();
+            DB::table('transaksi_mutasi')->delete();
             Log::info('Table transaksi_mutasi truncated by user: ' . auth()->user()->name);
 
-            DB::table('stock_opname')->truncate();
+            DB::table('stock_opname')->delete();
             Log::info('Table stock_opname truncated by user: ' . auth()->user()->name);
 
-            DB::table('stock_opname_header')->truncate();
+            DB::table('stock_opname_headers')->delete();
+            DB::table('stock_opname_snapshots')->delete();
             Log::info('Table stock_opname_header truncated by user: ' . auth()->user()->name);
 
             // Reset stok di batch_obat (set sisa_stok = stok_awal)
@@ -264,6 +267,33 @@ class DatabaseMaintenanceController extends Controller
     }
 
     /**
+     * Hapus semua data transaksi satu bulan (urut dari bulan terbaru) dan kembalikan stok.
+     */
+    public function hapusBulan(Request $request, \App\Services\HapusTransaksiBulanan $service)
+    {
+        $request->validate(['periode' => 'required|date_format:Y-m']);
+        $periode = $request->periode;
+
+        if ($request->confirmation !== "HAPUS $periode") {
+            return back()->with('error', "Konfirmasi tidak sesuai. Ketik \"HAPUS $periode\" dengan benar.");
+        }
+
+        try {
+            $hasil = $service->hapus($periode);
+        } catch (\DomainException $e) {
+            return back()->with('error', '❌ ' . $e->getMessage());
+        } catch (\Exception $e) {
+            Log::error('Error hapus transaksi bulan ' . $periode . ': ' . $e->getMessage());
+            return back()->with('error', '❌ Gagal menghapus data: ' . $e->getMessage());
+        }
+
+        Log::info("Transaksi periode $periode dihapus oleh " . auth()->user()->name, $hasil);
+
+        return redirect()->route('admin.maintenance.index')->with('success', "✅ Data periode $periode dihapus: {$hasil['transaksi']} transaksi, {$hasil['batch']} batch"
+            . ($hasil['so'] ? ', termasuk Stock Opname' : '') . '. Stok dikembalikan ke kondisi akhir bulan sebelumnya.');
+    }
+
+    /**
      * Truncate hanya tabel transaksi mutasi
      */
     public function truncateMutasiOnly(Request $request)
@@ -279,7 +309,7 @@ class DatabaseMaintenanceController extends Controller
         try {
             DB::statement('SET FOREIGN_KEY_CHECKS=0;');
             
-            DB::table('transaksi_mutasi')->truncate();
+            DB::table('transaksi_mutasi')->delete();
             Log::info('Table transaksi_mutasi truncated (only) by user: ' . auth()->user()->name);
             
             DB::statement('SET FOREIGN_KEY_CHECKS=1;');
@@ -318,8 +348,9 @@ class DatabaseMaintenanceController extends Controller
         try {
             DB::statement('SET FOREIGN_KEY_CHECKS=0;');
             
-            DB::table('stock_opname')->truncate();
-            DB::table('stock_opname_header')->truncate();
+            DB::table('stock_opname')->delete();
+            DB::table('stock_opname_headers')->delete();
+            DB::table('stock_opname_snapshots')->delete();
             Log::info('Stock opname tables truncated by user: ' . auth()->user()->name);
             
             DB::statement('SET FOREIGN_KEY_CHECKS=1;');
@@ -359,11 +390,11 @@ class DatabaseMaintenanceController extends Controller
             DB::statement('SET FOREIGN_KEY_CHECKS=0;');
             
             // Truncate batch obat terlebih dahulu (foreign key)
-            DB::table('batch_obat')->truncate();
+            DB::table('batch_obat')->delete();
             Log::info('Table batch_obat truncated by user: ' . auth()->user()->name);
             
             // Truncate master obat
-            DB::table('obat')->truncate();
+            DB::table('obat')->delete();
             Log::info('Table obat (master) truncated by user: ' . auth()->user()->name);
             
             DB::statement('SET FOREIGN_KEY_CHECKS=1;');
@@ -403,13 +434,14 @@ class DatabaseMaintenanceController extends Controller
             DB::statement('SET FOREIGN_KEY_CHECKS=0;');
             
             // Truncate semua tabel transaksi
-            DB::table('transaksi_mutasi')->truncate();
-            DB::table('stock_opname')->truncate();
-            DB::table('stock_opname_header')->truncate();
+            DB::table('transaksi_mutasi')->delete();
+            DB::table('stock_opname')->delete();
+            DB::table('stock_opname_headers')->delete();
+            DB::table('stock_opname_snapshots')->delete();
             
             // Truncate batch obat dan master obat
-            DB::table('batch_obat')->truncate();
-            DB::table('obat')->truncate();
+            DB::table('batch_obat')->delete();
+            DB::table('obat')->delete();
             
             Log::info('Full database reset (all tables) by user: ' . auth()->user()->name);
             

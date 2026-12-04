@@ -265,6 +265,61 @@
 </div>
 @endcan
 
+<!-- Hapus Transaksi per Bulan -->
+@can('truncate transactions')
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card border-danger">
+            <div class="card-header bg-danger">
+                <h5 class="card-title mb-0 text-white">
+                    <i class="ri-calendar-close-line me-2"></i>Hapus Data Transaksi per Bulan
+                </h5>
+            </div>
+            <div class="card-body">
+                <p>
+                    Menghapus semua <strong>transaksi masuk, transaksi keluar, dan Stock Opname</strong> pada bulan yang dipilih,
+                    lalu mengembalikan stok batch ke kondisi akhir bulan sebelumnya. Batch dari pembelian bulan tersebut ikut dihapus.
+                    Penghapusan harus <strong>urut dari bulan terbaru</strong>. Lakukan <strong>backup</strong> terlebih dahulu.
+                </p>
+
+                @if ($bulanTransaksi->isEmpty())
+                    <p class="text-muted mb-0">Belum ada data transaksi.</p>
+                @else
+                    <form action="{{ route('admin.maintenance.hapus.bulan') }}" method="POST"
+                          onsubmit="return confirmTruncate(event, 'HAPUS ' + this.periode.value)">
+                        @csrf
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-5">
+                                <label for="periode-hapus" class="form-label fw-bold">Periode</label>
+                                <select class="form-select" id="periode-hapus" name="periode" required>
+                                    @foreach ($bulanTransaksi as $ym => $b)
+                                        <option value="{{ $ym }}">
+                                            {{ $b['label'] }} — {{ number_format($b['transaksi']) }} transaksi{{ $b['so'] ? ', sudah SO' : '' }}{{ $loop->first ? ' (terbaru)' : '' }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="confirmation-bulan" class="form-label fw-bold">
+                                    Ketik <code class="text-danger" id="teks-konfirmasi-bulan">"HAPUS {{ $bulanTransaksi->keys()->first() }}"</code>:
+                                </label>
+                                <input type="text" class="form-control confirmation-input" id="confirmation-bulan"
+                                       name="confirmation" placeholder="HAPUS {{ $bulanTransaksi->keys()->first() }}" required>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-danger w-100">
+                                    <i class="ri-delete-bin-line me-2"></i>Hapus Data Bulan Ini
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                @endif
+            </div>
+        </div>
+    </div>
+</div>
+@endcan
+
 <!-- Truncate Options (Partial) -->
 @can('truncate transactions')
 <div class="row">
@@ -680,6 +735,13 @@
         
         return false;
     }
+
+    // Teks konfirmasi hapus per bulan mengikuti periode yang dipilih
+    document.getElementById('periode-hapus')?.addEventListener('change', function () {
+        const teks = 'HAPUS ' + this.value;
+        document.getElementById('teks-konfirmasi-bulan').textContent = `"${teks}"`;
+        document.getElementById('confirmation-bulan').placeholder = teks;
+    });
 
     // Show success/error messages with SweetAlert
     @if(session('success'))
