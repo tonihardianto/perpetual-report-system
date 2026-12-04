@@ -81,8 +81,9 @@
                                     </td>
 
                                     <td>
-                                        <input type="number" class="form-control form-control-sm text-center stok-fisik" 
-                                            name="opname_data[0][stok_fisik]" min="0" value="0" required>
+                                        {{-- type="text": type="number" menerima "1.000" (dikirim apa adanya, ditolak server) --}}
+                                        <input type="text" inputmode="numeric" pattern="[0-9]+" class="form-control form-control-sm text-center stok-fisik"
+                                            name="opname_data[0][stok_fisik]" value="0" required>
                                     </td>
                                     <td class="selisih text-end fw-bold text-warning">0</td>
                                     <td>
@@ -156,6 +157,9 @@ $(document).ready(function() {
 
     // Hitung selisih otomatis
     container.on('input', '.stok-fisik', function() {
+        // Pemisah ribuan "1.000" / "1,000" -> "1000". Format lain (mis. "2.5") dibiarkan
+        // agar ditolak pattern browser, bukan diam-diam jadi 25.
+        if (/^\d+([.,]\d{3})+$/.test(this.value)) this.value = this.value.replace(/[.,]/g, '');
         const row = $(this).closest('tr');
         const stokSistem = parseInt(row.find('.stok-sistem').data('stok') || 0);
         const stokFisik = parseInt($(this).val() || 0);
