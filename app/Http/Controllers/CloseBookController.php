@@ -21,6 +21,7 @@ class CloseBookController extends Controller
             $output = Artisan::output();
 
             if ($resultCode === 0) { // Command berhasil (kode 0)
+                \App\Models\AuditLog::catat('transaksi.tutup_buku', 'Tutup Buku (Rolling Batch) dijalankan');
                 Log::info('Tutup Buku/Rolling Batch berhasil dieksekusi oleh user ' . auth()->id());
                 return redirect()->back()->with('success', 'Tutup Buku (Rolling Batch) berhasil dijalankan! Silakan cek Laporan Perpetual.');
             } else {

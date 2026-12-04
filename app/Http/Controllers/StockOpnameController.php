@@ -245,6 +245,7 @@ class StockOpnameController extends Controller
         DB::beginTransaction();
         try {
             $processedObatIdsForHeader = [];
+            $auditStok = [];
             $header = null;
             foreach ($data['opname_data'] as $item) {
                 $obat = Obat::find($item['obat_id']);
@@ -261,6 +262,7 @@ class StockOpnameController extends Controller
 
                 if ($stokTercatatDariForm == $stokFisik) continue;
                 $processedObatIdsForHeader[] = $obat->id;
+                $auditStok["{$obat->kode_obat} - {$obat->nama_obat}"] = ['lama' => $currentTotalStock, 'baru' => $stokFisik];
                 $header ??= $this->findOrCreateHeader($bulanSO, $tahunSO);
                 $this->snapshotBatches($header, $obat);
                 $sisaSebelum = $obat->batches()->pluck('sisa_stok', 'id');
@@ -332,6 +334,7 @@ class StockOpnameController extends Controller
             }
             
             DB::commit();
+            \App\Models\AuditLog::catat('so.input', "Input Sisa Stock periode {$periode->translatedFormat('F Y')}: " . count($auditStok) . ' obat berubah dari ' . count($data['opname_data']) . ' obat diinput', $header, $auditStok);
             return redirect()->route('transaksi.stock-opname.index')->with('success', "Proses Input Sisa Stock periode {$periode->translatedFormat('F Y')} selesai. Total {$transactionsCount} transaksi mutasi dicatat.");
 
         } catch (\Exception $e) {
@@ -477,6 +480,7 @@ class StockOpnameController extends Controller
         }
 
         Log::info("SO {$label} di-rollback oleh " . auth()->user()->name);
+        \App\Models\AuditLog::catat('so.rollback', "Rollback SO periode {$label}: stok dikembalikan ke sebelum SO");
         return redirect()->route('transaksi.stock-opname.index')->with('success', "SO periode {$label} berhasil dibatalkan. Stok dikembalikan.");
     }
 
@@ -573,6 +577,7 @@ class StockOpnameController extends Controller
             }
 
             DB::commit();
+            \App\Models\AuditLog::catat('so.tutup_bulan', "Tutup Bulan periode {$periode->translatedFormat('F Y')}: {$remainingObats->count()} obat difinalkan tanpa perubahan stok", $header);
             return redirect()->route('transaksi.stock-opname.index')->with('success', "Tutup bulan untuk periode {$periode->translatedFormat('F Y')} berhasil. " . $remainingObats->count() . " obat sisa telah diproses secara otomatis.");
 
         } catch (\Exception $e) {

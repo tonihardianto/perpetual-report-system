@@ -66,6 +66,8 @@ class TransaksiKeluarController extends Controller
                  throw new \Exception("Gagal dalam pemrosesan transaksi (DB Error).");
             }
 
+            $obat = \App\Models\Obat::find($request->obat_id);
+            \App\Models\AuditLog::catat('transaksi.keluar', "Transaksi keluar {$request->referensi}: {$request->jumlah_unit} {$obat->satuan_terkecil} {$obat->nama_obat} ke {$request->unit_penerima}", $obat);
             return redirect()->route('transaksi.keluar.create')->with('success', 'Transaksi keluar berhasil dicatat. Stok diperbarui secara perpetual.');
 
         } catch (\Exception $e) {

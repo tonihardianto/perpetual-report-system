@@ -63,7 +63,7 @@
                 </li>
                 @endcan
 
-                @canany(['manage users', 'manage roles', 'view database-maintenance'])
+                @if(auth()->user()->hasRole('super-admin') || auth()->user()->canany(['manage users', 'manage roles', 'view database-maintenance']))
                 <li class="menu-title"><span>Administration</span></li>
                 <li class="nav-item">
                     <a class="nav-link menu-link" href="#sidebarSettings" data-bs-toggle="collapse" role="button"
@@ -93,10 +93,17 @@
                                 </a>
                             </li>
                             @endcan
+                            @role('super-admin')
+                            <li class="nav-item">
+                                <a href="{{ route('admin.audit-log.index') }}" class="nav-link">
+                                    <i class="mdi mdi-history"></i> Audit Log
+                                </a>
+                            </li>
+                            @endrole
                         </ul>
                     </div>
                 </li>
-                @endcanany
+                @endif
 
                 <!-- <li class="nav-item">
                     <a class="nav-link menu-link" href="#sidebarApps" data-bs-toggle="collapse" role="button"

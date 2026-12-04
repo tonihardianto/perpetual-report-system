@@ -130,7 +130,10 @@ class MasterObatController extends Controller
         ]);
 
         try {
+            $jumlahSebelum = \App\Models\Obat::count();
             Excel::import(new ObatsImport, $request->file('file'));
+            \App\Models\AuditLog::catat('obat.import', 'Import master obat dari file ' . $request->file('file')->getClientOriginalName()
+                . ': ' . (\App\Models\Obat::count() - $jumlahSebelum) . ' obat baru, sisanya diperbarui');
 
             return redirect()->route('master-obat.index')->with('success', 'Data obat berhasil diimpor!');
         } catch (Exception $e) {

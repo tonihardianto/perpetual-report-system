@@ -112,6 +112,7 @@ class DatabaseMaintenanceController extends Controller
             }
 
             Log::info('Database backup created by user: ' . auth()->user()->name . ' - File: ' . $filename);
+            \App\Models\AuditLog::catat('maintenance.backup', "Backup database dibuat: $filename");
 
             // Check if request expects JSON (AJAX)
             if ($request->expectsJson() || $request->ajax()) {
@@ -177,6 +178,7 @@ class DatabaseMaintenanceController extends Controller
             unlink($filepath);
             
             Log::info('Backup deleted by user: ' . auth()->user()->name . ' - File: ' . $filename);
+            \App\Models\AuditLog::catat('maintenance.hapus_backup', "File backup dihapus: $filename");
 
             // Check if request expects JSON (AJAX)
             if (request()->expectsJson() || request()->ajax()) {
@@ -242,6 +244,7 @@ class DatabaseMaintenanceController extends Controller
                 'updated_at' => now()
             ]);
             Log::info('Batch obat stock reset by user: ' . auth()->user()->name);
+            \App\Models\AuditLog::catat('maintenance.hapus_semua_transaksi', 'Semua data transaksi & SO dihapus, stok batch direset ke stok awal');
 
             // Enable foreign key checks
             DB::statement('SET FOREIGN_KEY_CHECKS=1;');
@@ -288,6 +291,7 @@ class DatabaseMaintenanceController extends Controller
         }
 
         Log::info("Transaksi periode $periode dihapus oleh " . auth()->user()->name, $hasil);
+        \App\Models\AuditLog::catat('maintenance.hapus_bulan', "Data periode $periode dihapus: {$hasil['transaksi']} transaksi, {$hasil['batch']} batch" . ($hasil['so'] ? ', termasuk SO' : ''));
 
         return redirect()->route('admin.maintenance.index')->with('success', "✅ Data periode $periode dihapus: {$hasil['transaksi']} transaksi, {$hasil['batch']} batch"
             . ($hasil['so'] ? ', termasuk Stock Opname' : '') . '. Stok dikembalikan ke kondisi akhir bulan sebelumnya.');
@@ -311,6 +315,7 @@ class DatabaseMaintenanceController extends Controller
             
             DB::table('transaksi_mutasi')->delete();
             Log::info('Table transaksi_mutasi truncated (only) by user: ' . auth()->user()->name);
+            \App\Models\AuditLog::catat('maintenance.hapus_mutasi', 'Semua transaksi mutasi dihapus');
             
             DB::statement('SET FOREIGN_KEY_CHECKS=1;');
             
@@ -352,6 +357,7 @@ class DatabaseMaintenanceController extends Controller
             DB::table('stock_opname_headers')->delete();
             DB::table('stock_opname_snapshots')->delete();
             Log::info('Stock opname tables truncated by user: ' . auth()->user()->name);
+            \App\Models\AuditLog::catat('maintenance.hapus_so', 'Semua data stock opname dihapus');
             
             DB::statement('SET FOREIGN_KEY_CHECKS=1;');
             
@@ -396,6 +402,7 @@ class DatabaseMaintenanceController extends Controller
             // Truncate master obat
             DB::table('obat')->delete();
             Log::info('Table obat (master) truncated by user: ' . auth()->user()->name);
+            \App\Models\AuditLog::catat('maintenance.hapus_master', 'Semua master obat & batch dihapus');
             
             DB::statement('SET FOREIGN_KEY_CHECKS=1;');
             
@@ -444,6 +451,7 @@ class DatabaseMaintenanceController extends Controller
             DB::table('obat')->delete();
             
             Log::info('Full database reset (all tables) by user: ' . auth()->user()->name);
+            \App\Models\AuditLog::catat('maintenance.reset_total', 'Reset total: semua obat, batch, transaksi & SO dihapus');
             
             DB::statement('SET FOREIGN_KEY_CHECKS=1;');
             

@@ -61,6 +61,7 @@ class RoleManagementController extends Controller
 
         if (!empty($data['permissions'])) {
             $role->givePermissionTo($data['permissions']);
+            \App\Models\AuditLog::catat('role.permission', "Permission role {$role->name} diatur", $role, ['permission' => ['lama' => null, 'baru' => implode(', ', $data['permissions'])]]);
         }
 
         return redirect()->route('admin.roles.index')->with('success', 'Role created successfully.');
@@ -107,7 +108,15 @@ class RoleManagementController extends Controller
 
         // Sync permissions (remove old, add new)
         $permissions = $data['permissions'] ?? [];
+        $lama = $role->permissions->pluck('name')->sort()->values()->all();
         $role->syncPermissions($permissions);
+        $baru = collect($permissions)->sort()->values()->all();
+        if ($lama !== $baru) {
+            \App\Models\AuditLog::catat('role.permission', "Permission role {$role->name} diubah", $role, [
+                'ditambah' => ['lama' => null, 'baru' => implode(', ', array_diff($baru, $lama)) ?: null],
+                'dicabut' => ['lama' => implode(', ', array_diff($lama, $baru)) ?: null, 'baru' => null],
+            ]);
+        }
 
         return redirect()->route('admin.roles.index')->with('success', 'Role updated successfully.');
     }

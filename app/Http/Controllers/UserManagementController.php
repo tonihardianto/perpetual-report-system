@@ -45,6 +45,7 @@ class UserManagementController extends Controller
         ]);
 
         $user->assignRole($data['role']);
+        \App\Models\AuditLog::catat('user.role', "Role user {$user->username}: {$data['role']}", $user, ['role' => ['lama' => null, 'baru' => $data['role']]]);
 
         return redirect()->route('admin.users.index')->with('success', 'User created successfully.');
     }
@@ -75,7 +76,11 @@ class UserManagementController extends Controller
             $user->update(['password' => Hash::make($data['password'])]);
         }
 
+        $roleLama = $user->getRoleNames()->implode(', ');
         $user->syncRoles([$data['role']]);
+        if ($roleLama !== $data['role']) {
+            \App\Models\AuditLog::catat('user.role', "Role user {$user->username} diubah", $user, ['role' => ['lama' => $roleLama, 'baru' => $data['role']]]);
+        }
 
         return redirect()->route('admin.users.index')->with('success', 'User updated successfully.');
     }

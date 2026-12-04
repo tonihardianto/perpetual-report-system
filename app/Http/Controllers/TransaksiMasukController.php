@@ -67,6 +67,7 @@ class TransaksiMasukController extends Controller
             }
 
             DB::commit();
+            \App\Models\AuditLog::catat('transaksi.masuk', "Transaksi masuk {$request->referensi} tgl {$request->tanggal_masuk}: " . count($request->items) . ' item, total ' . array_sum(array_column($request->items, 'jumlah_unit')) . ' unit');
             return redirect()->route('transaksi.masuk.create')
                 ->with('success', 'Semua transaksi masuk berhasil dicatat. Stok bertambah.');
 
@@ -225,6 +226,7 @@ class TransaksiMasukController extends Controller
                 }
 
                 DB::commit();
+                \App\Models\AuditLog::catat('transaksi.masuk_import', "Import transaksi masuk {$referensi} tgl {$tanggalMasuk}: {$successCount} item, total " . array_sum(array_column($parsedData, 'jumlah_unit')) . ' unit');
                 return redirect()->route('transaksi.masuk.create')
                     ->with('success', 'Import berhasil! Total ' . $successCount . ' item transaksi masuk telah dicatat. Stok bertambah.');
 

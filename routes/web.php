@@ -167,6 +167,9 @@ Route::middleware('auth')->group(function () {
         Route::post('admin/maintenance/truncate-master-obat', [App\Http\Controllers\DatabaseMaintenanceController::class, 'truncateMasterObat'])->name('admin.maintenance.truncate.master');
         Route::post('admin/maintenance/reset-all', [App\Http\Controllers\DatabaseMaintenanceController::class, 'truncateAll'])->name('admin.maintenance.reset.all');
     });
+
+    Route::get('admin/audit-log', [App\Http\Controllers\AuditLogController::class, 'index'])
+        ->middleware('role:super-admin')->name('admin.audit-log.index');
 });
 
 
