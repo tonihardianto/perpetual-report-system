@@ -44,7 +44,8 @@
         document.addEventListener('submit', function(e) {
             const form = e.target;
             const btn = form.querySelector('button[type="submit"]');
-            if (!btn) return;
+            // Submit yang dibatalkan halaman (mis. popup konfirmasi) jangan ikut men-disable tombol
+            if (!btn || e.defaultPrevented) return;
             btn.disabled = true;
             const spinner = btn.querySelector('.spinner-border');
             const text = btn.querySelector('.btn-text');
