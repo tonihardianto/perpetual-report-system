@@ -118,7 +118,8 @@ class HapusTransaksiBulananTest extends TestCase
 
         $this->get(route('admin.maintenance.index'))->assertOk()
             ->assertSee('Hapus Data Transaksi per Bulan')
-            ->assertSeeInOrder(['Desember 2026', '(terbaru)', 'November 2026', 'sudah SO', 'Oktober 2026'])
+            ->assertSee('Desember 2026 — 2 transaksi')
+            ->assertDontSee('Oktober 2026')
             ->assertSee('HAPUS 2026-12');
     }
 
