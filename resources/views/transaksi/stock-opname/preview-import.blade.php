@@ -172,6 +172,7 @@
                         @csrf
                         <!-- Pass data via hidden fields instead of session -->
                         <input type="hidden" name="encoded_data" value="{{ $encodedData }}">
+                        <input type="hidden" name="nama_file" value="{{ $namaFile }}">
                         <input type="hidden" name="periode" value="{{ $periode }}">
                         
                         <button type="submit" class="btn btn-success btn-lg">

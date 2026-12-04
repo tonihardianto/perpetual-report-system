@@ -17,6 +17,9 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class StockOpnameController extends Controller
 {
+    // Diisi processImport sebelum memanggil process(); bukan dari input form agar tidak bisa dipalsukan
+    private string $sumberAudit = ' (input manual)';
+
     /**
      * Menampilkan riwayat Input Sisa Stock yang sudah dilakukan.
      */
@@ -334,7 +337,7 @@ class StockOpnameController extends Controller
             }
             
             DB::commit();
-            \App\Models\AuditLog::catat('so.input', "Input Sisa Stock periode {$periode->translatedFormat('F Y')}: " . count($auditStok) . ' obat berubah dari ' . count($data['opname_data']) . ' obat diinput', $header, $auditStok);
+            \App\Models\AuditLog::catat('so.input', "Input Sisa Stock periode {$periode->translatedFormat('F Y')}" . $this->sumberAudit . ': ' . count($auditStok) . ' obat berubah dari ' . count($data['opname_data']) . ' obat diinput', $header, $auditStok);
             return redirect()->route('transaksi.stock-opname.index')->with('success', "Proses Input Sisa Stock periode {$periode->translatedFormat('F Y')} selesai. Total {$transactionsCount} transaksi mutasi dicatat.");
 
         } catch (\Exception $e) {
@@ -697,6 +700,7 @@ class StockOpnameController extends Controller
                 'periode' => $periode,
                 'periodeName' => Carbon::createFromFormat('Y-m', $periode)->translatedFormat('F Y'),
                 'encodedData' => $encodedData,
+                'namaFile' => $file->getClientOriginalName(),
             ]);
 
         } catch (\Exception $e) {
@@ -749,6 +753,7 @@ class StockOpnameController extends Controller
                 'periode_so' => $periode,
                 'opname_data' => $opnameData,
             ]);
+            $this->sumberAudit = ' (import Excel: ' . (\Illuminate\Support\Str::limit((string) $request->nama_file, 150) ?: 'tanpa nama') . ')';
 
             // Panggil method process() yang sudah ada
             return $this->process($processRequest);

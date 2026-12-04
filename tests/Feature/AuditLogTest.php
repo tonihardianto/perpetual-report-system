@@ -93,4 +93,27 @@ class AuditLogTest extends TestCase
             ->assertOk()->assertSee('Tambah obat: OB1')->assertDontSee('Login berhasil');
         $this->get(route('admin.users.index'))->assertSee('Audit Log');
     }
+
+    public function test_so_membedakan_input_manual_dan_import_excel(): void
+    {
+        $this->actingAs($this->admin);
+        $obat = Obat::create(['kode_obat' => 'OB1', 'nama_obat' => 'Paracetamol', 'satuan_terkecil' => 'Tablet', 'tipe' => 'OBAT', 'is_aktif' => 1]);
+        $this->post(route('transaksi.masuk.store'), [
+            'tanggal_masuk' => '2026-10-01', 'referensi' => 'PO-1',
+            'items' => [['obat_id' => $obat->id, 'nomor_batch' => 'B1', 'tanggal_ed' => '2028-01-01', 'harga_beli_per_satuan' => 100, 'jumlah_unit' => 40]],
+        ]);
+
+        $this->post(route('transaksi.stock-opname.process'), [
+            'periode_so' => '2026-10', 'opname_data' => [['obat_id' => $obat->id, 'stok_tercatat_sistem' => 40, 'stok_fisik' => 35, 'catatan' => '']],
+        ])->assertSessionHas('success');
+        $data = [['obat_id' => $obat->id, 'stok_tercatat_sistem' => 35, 'stok_fisik' => 30, 'catatan' => '']];
+        $this->post(route('transaksi.stock-opname.processImport'), [
+            'periode' => '2026-11', 'encoded_data' => base64_encode(json_encode($data)), 'nama_file' => 'SO_Nov.xlsx',
+        ])->assertSessionHas('success');
+
+        $log = AuditLog::where('aksi', 'so.input')->orderBy('id')->pluck('deskripsi');
+        $this->assertStringContainsString('(input manual)', $log[0]);
+        $this->assertStringContainsString('(import Excel: SO_Nov.xlsx)', $log[1]);
+        $this->assertEquals(['lama' => 35, 'baru' => 30], AuditLog::where('aksi', 'so.input')->latest('id')->first()->perubahan['OB1 - Paracetamol']);
+    }
 }
