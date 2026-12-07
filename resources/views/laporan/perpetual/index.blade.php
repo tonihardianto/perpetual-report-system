@@ -285,7 +285,7 @@
 
             function searchObat(term) {
                 $.ajax({
-                    url: '/api/obat',
+                    url: @json(url('/api/obat')),
                     data: { search: term },
                     success: function(response) {
                         const $box = $('#obat-suggestions').empty();
