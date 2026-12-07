@@ -266,17 +266,11 @@
             let typingTimer;
             const doneTypingInterval = 300;
             
-            // Initialize selected obats if any
-            @if(!empty($selectedObats))
-                @foreach($selectedObats as $obat)
-                    selectedObats.set("{{ $obat->id }}", {
-                        id: "{{ $obat->id }}",
-                        kode: "{{ $obat->kode_obat }}",
-                        nama: "{{ $obat->nama_obat }}"
-                    });
-                @endforeach
-                renderSelectedObats();
-            @endif
+            // Initialize selected obats if any (id selalu string agar konsisten)
+            @foreach($selectedObats as $obat)
+                selectedObats.set(@json((string) $obat->id), @json(['id' => (string) $obat->id, 'kode' => $obat->kode_obat, 'nama' => $obat->nama_obat]));
+            @endforeach
+            renderSelectedObats();
 
             $('#obat_id').on('input', function() {
                 clearTimeout(typingTimer);
@@ -294,31 +288,25 @@
                     url: '/api/obat',
                     data: { search: term },
                     success: function(response) {
-                        let suggestions = response.data.map(item => `
-                            <div class="suggestion-item p-2 cursor-pointer hover:bg-gray-100"
-                                 data-id="${item.id}"
-                                 data-kode="${item.kode_obat}"
-                                 data-nama="${item.nama_obat}">
-                                [${item.kode_obat}] ${item.nama_obat}
-                            </div>
-                        `).join('');
-                        
-                        $('#obat-suggestions')
-                            .html(suggestions)
-                            .show();
+                        const $box = $('#obat-suggestions').empty();
+                        response.data.forEach(item => {
+                            $('<div class="suggestion-item p-2" style="cursor:pointer"></div>')
+                                .text(`[${item.kode_obat}] ${item.nama_obat}`)
+                                .data('obat', { id: String(item.id), kode: item.kode_obat, nama: item.nama_obat })
+                                .appendTo($box);
+                        });
+                        $box.show();
                     }
                 });
             }
 
             // Handle suggestion click
             $(document).on('click', '.suggestion-item', function() {
-                const id = $(this).data('id');
-                const kode = $(this).data('kode');
-                const nama = $(this).data('nama');
+                const obat = $(this).data('obat');
                 
                 // Add to selected obats if not already selected
-                if (!selectedObats.has(id)) {
-                    selectedObats.set(id, { id, kode, nama });
+                if (!selectedObats.has(obat.id)) {
+                    selectedObats.set(obat.id, obat);
                     renderSelectedObats();
                 }
                 
@@ -329,8 +317,7 @@
 
             // Handle selected obat removal
             $(document).on('click', '.remove-obat', function() {
-                const id = $(this).data('id');
-                selectedObats.delete(id);
+                selectedObats.delete(String($(this).attr('data-id')));
                 renderSelectedObats();
             });
 
