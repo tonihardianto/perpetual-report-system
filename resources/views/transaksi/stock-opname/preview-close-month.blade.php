@@ -13,6 +13,12 @@
 
     <div class="card border-warning">
         <div class="card-body">
+            <div class="row g-3 mb-3 text-center">
+                <div class="col-md-4"><div class="border rounded p-2"><div class="text-muted small">Sudah di-SO</div><div class="fs-4 fw-bold text-success">{{ number_format($sudahSo) }} obat</div></div></div>
+                <div class="col-md-4"><div class="border rounded p-2"><div class="text-muted small">Akan difinalkan</div><div class="fs-4 fw-bold text-warning">{{ number_format($obats->count()) }} obat</div></div></div>
+                <div class="col-md-4"><div class="border rounded p-2"><div class="text-muted small">Total</div><div class="fs-4 fw-bold">{{ number_format($sudahSo + $obats->count()) }} obat</div></div></div>
+            </div>
+
             <div class="alert alert-warning">
                 Tutup Bulan akan memfinalkan <strong>{{ number_format($obats->count()) }} obat</strong>
                 (total {{ number_format($obats->sum('total_stok')) }} unit) yang belum di-SO pada {{ $periodeName }},

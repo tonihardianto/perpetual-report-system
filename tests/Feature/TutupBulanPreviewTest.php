@@ -40,6 +40,7 @@ class TutupBulanPreviewTest extends TestCase
             ->assertOk()
             ->assertSee('Pratinjau Tutup Bulan')
             ->assertSee('2 obat')
+            ->assertSeeInOrder(['Sudah di-SO', '0 obat', 'Akan difinalkan', '2 obat', 'Total', '2 obat'])
             ->assertSee('total 100 unit')
             ->assertSeeInOrder(['Amoxicillin', 'Paracetamol']) // urut nama
             ->assertSee(route('transaksi.stock-opname.closeMonth'));
@@ -56,7 +57,7 @@ class TutupBulanPreviewTest extends TestCase
         ])->assertSessionHas('success');
 
         $this->get(route('transaksi.stock-opname.closeMonthPreview', ['periode' => '2026-10']))
-            ->assertOk()->assertSee('1 obat')->assertSee('Amoxicillin')->assertDontSee('Paracetamol');
+            ->assertOk()->assertSeeInOrder(['Sudah di-SO', '1 obat', 'Akan difinalkan', '1 obat', 'Total', '2 obat'])->assertSee('Amoxicillin')->assertDontSee('Paracetamol');
     }
 
     public function test_pratinjau_kosong_kembali_ke_halaman_pilih_periode(): void

@@ -532,7 +532,11 @@ class StockOpnameController extends Controller
             return redirect()->route('transaksi.stock-opname.create')->with('info', 'Tidak ada obat sisa untuk diproses. Semua obat pada periode ini sudah di-Input Sisa Stock.');
         }
 
+        $sudahSo = StockOpname::whereYear('tanggal_opname', $periode->year)->whereMonth('tanggal_opname', $periode->month)
+            ->join('batch_obat', 'stock_opname.batch_id', '=', 'batch_obat.id')->distinct()->count('batch_obat.obat_id');
+
         return view('transaksi.stock-opname.preview-close-month', [
+            'sudahSo' => $sudahSo,
             'periode' => $data['periode'],
             'periodeName' => $periode->translatedFormat('F Y'),
             'obats' => $obats,
