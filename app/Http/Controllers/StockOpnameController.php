@@ -488,15 +488,10 @@ class StockOpnameController extends Controller
     }
 
     /**
-     * Memproses "Tutup Bulan", yaitu melakukan SO otomatis untuk semua obat yang belum diproses.
+     * Obat aktif berstok yang belum di-SO pada periode (dasar Tutup Bulan dan pratinjaunya).
      */
-    public function closeMonth(Request $request)
+    private function obatSisaTutupBulan(Carbon $periode)
     {
-        $data = $request->validate([
-            'periode' => 'required|date_format:Y-m',
-        ]);
-
-        $periode = Carbon::createFromFormat('Y-m', $data['periode']);
         $bulanSO = $periode->month;
         $tahunSO = $periode->year;
 
@@ -520,6 +515,44 @@ class StockOpnameController extends Controller
             ->whereNotIn('id', $processedObatIds)
             ->with('batches') // Eager load batches
             ->get();
+
+        return $remainingObats;
+    }
+
+    /**
+     * Pratinjau Tutup Bulan: daftar obat yang akan difinalkan, tanpa mengubah data.
+     */
+    public function closeMonthPreview(Request $request)
+    {
+        $data = $request->validate(['periode' => 'required|date_format:Y-m']);
+        $periode = Carbon::createFromFormat('Y-m', $data['periode']);
+
+        $obats = $this->obatSisaTutupBulan($periode)->each(fn ($o) => $o->total_stok = $o->batches->sum('sisa_stok'))->sortBy('nama_obat');
+        if ($obats->isEmpty()) {
+            return redirect()->route('transaksi.stock-opname.create')->with('info', 'Tidak ada obat sisa untuk diproses. Semua obat pada periode ini sudah di-Input Sisa Stock.');
+        }
+
+        return view('transaksi.stock-opname.preview-close-month', [
+            'periode' => $data['periode'],
+            'periodeName' => $periode->translatedFormat('F Y'),
+            'obats' => $obats,
+        ]);
+    }
+
+    /**
+     * Memproses "Tutup Bulan", yaitu melakukan SO otomatis untuk semua obat yang belum diproses.
+     */
+    public function closeMonth(Request $request)
+    {
+        $data = $request->validate([
+            'periode' => 'required|date_format:Y-m',
+        ]);
+
+        $periode = Carbon::createFromFormat('Y-m', $data['periode']);
+        $bulanSO = $periode->month;
+        $tahunSO = $periode->year;
+
+        $remainingObats = $this->obatSisaTutupBulan($periode);
 
         if ($remainingObats->isEmpty()) {
             return redirect()->route('transaksi.stock-opname.create')->with('info', 'Tidak ada obat sisa untuk diproses. Semua obat pada periode ini sudah di-Input Sisa Stock.');

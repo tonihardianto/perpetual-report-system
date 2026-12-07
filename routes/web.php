@@ -79,6 +79,7 @@ Route::middleware('auth')->group(function () {
         Route::post('stock-opname/process', [StockOpnameController::class, 'process'])->name('transaksi.stock-opname.process'); // Proses SO
         Route::get('stock-opname/{stockOpnameHeader}', [StockOpnameController::class, 'show'])->name('transaksi.stock-opname.show'); // Lihat Detail Riwayat
         Route::post('stock-opname/{stockOpnameHeader}/rollback', [StockOpnameController::class, 'rollback'])->name('transaksi.stock-opname.rollback'); // Batalkan SO periode
+        Route::get('stock-opname/close-month/preview', [StockOpnameController::class, 'closeMonthPreview'])->name('transaksi.stock-opname.closeMonthPreview'); // Pratinjau Tutup Bulan
         Route::post('stock-opname/close-month', [StockOpnameController::class, 'closeMonth'])->name('transaksi.stock-opname.closeMonth'); // Tutup Bulan
         
         // Import SO Routes

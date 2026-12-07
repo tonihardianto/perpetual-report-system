@@ -50,8 +50,7 @@
                     <br><strong>Tindakan ini akan mengunci periode tersebut.</strong>
                 </p>
                 
-                <form method="POST" action="{{ route('transaksi.stock-opname.closeMonth') }}" onsubmit="return confirm('Anda yakin ingin menutup bulan ini? Semua obat yang belum di-SO akan diproses secara otomatis dan periode ini akan dikunci.');">
-                    @csrf
+                <form method="GET" action="{{ route('transaksi.stock-opname.closeMonthPreview') }}">
                     <div class="mb-3">
                         <label for="periode_tutup" class="form-label">Periode untuk Ditutup</label>
                         <select name="periode" id="periode_tutup" class="form-select" required>
@@ -71,7 +70,7 @@
                     </div>
                     
                     <div class="mt-4">
-                        <button type="submit" class="btn btn-warning w-100"><i class="ri-archive-line align-bottom me-1"></i> Tutup Bulan & Roll Stok Sisa</button>
+                        <button type="submit" class="btn btn-warning w-100"><i class="ri-search-line align-bottom me-1"></i> Lihat Pratinjau Tutup Bulan</button>
                     </div>
                 </form>
             </div>
