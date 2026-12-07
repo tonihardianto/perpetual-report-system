@@ -27,4 +27,16 @@ class SubfolderUrlTest extends TestCase
 
         $this->assertSame(request()->getSchemeAndHttpHost() . '/transaksi-index', url('transaksi-index'));
     }
+
+    public function test_link_logo_ke_beranda_memakai_prefix_subfolder(): void
+    {
+        config(['app.url' => 'http://192.168.10.100/apotek']);
+        (new AppServiceProvider($this->app))->boot();
+
+        $this->assertSame('http://192.168.10.100/apotek', route('root'));
+        foreach (['sidebar', 'topbar'] as $layout) {
+            // href="/" menuju root domain (halaman nginx), bukan beranda aplikasi
+            $this->assertStringNotContainsString('href="/"', file_get_contents(resource_path("views/layouts/$layout.blade.php")));
+        }
+    }
 }
