@@ -4,6 +4,7 @@ namespace App\Imports;
 
 use App\Models\Obat;
 use App\Models\BatchObat;
+use App\Models\StockOpnameHeader;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
@@ -17,7 +18,8 @@ class TransaksiMasukImport implements ToCollection, WithHeadingRow
     protected $tanggalMasuk;
     protected $referensi;
 
-    public function __construct($tanggalMasuk, $referensi)
+    // Nilai bawaan dari form; dipakai untuk baris yang kolom Tanggal Masuk / No. Faktur-nya kosong
+    public function __construct($tanggalMasuk = null, $referensi = null)
     {
         $this->tanggalMasuk = $tanggalMasuk;
         $this->referensi = $referensi;
@@ -60,6 +62,8 @@ class TransaksiMasukImport implements ToCollection, WithHeadingRow
             $tanggalED = $row['tanggal_ed_yyyy_mm_dd'] ?? $row['tanggal_ed'] ?? null;
             $jumlah = $row['jumlah'] ?? $row['jumlah_'] ?? null;
             $hargaPerUnit = $row['harga_per_unit'] ?? $row['harga_per_unit_'] ?? null;
+            $tanggalMasukRaw = $row['tanggal_masuk_yyyy_mm_dd'] ?? $row['tanggal_masuk'] ?? null;
+            $noFaktur = trim((string) ($row['no_faktur'] ?? ''));
 
             // Skip empty rows - cek jika semua kolom penting kosong
             if (empty($kodeObat) && empty($nomorBatch) && empty($jumlah)) {
@@ -106,6 +110,31 @@ class TransaksiMasukImport implements ToCollection, WithHeadingRow
                 $error[] = "Harga per unit tidak boleh negatif";
             }
 
+            // Tanggal masuk & No. Faktur: kolom Excel, jika kosong pakai isian form
+            $tanggalMasukParsed = null;
+            $tanggalMasukInput = ($tanggalMasukRaw !== null && $tanggalMasukRaw !== '') ? $tanggalMasukRaw : $this->tanggalMasuk;
+            if ($tanggalMasukInput === null || $tanggalMasukInput === '') {
+                $error[] = "Tanggal masuk kosong (isi kolom Tanggal Masuk atau isian tanggal di form)";
+            } else {
+                try {
+                    $tanggalMasukParsed = is_numeric($tanggalMasukInput)
+                        ? Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($tanggalMasukInput))
+                        : Carbon::parse($tanggalMasukInput);
+                } catch (\Exception $e) {
+                    $error[] = "Format tanggal masuk tidak valid";
+                }
+            }
+            if ($tanggalMasukParsed && StockOpnameHeader::where('bulan', $tanggalMasukParsed->month)->where('tahun', $tanggalMasukParsed->year)->exists()) {
+                $error[] = "Periode {$tanggalMasukParsed->translatedFormat('F Y')} sudah di-SO, tidak boleh ada transaksi di bulan tersebut";
+            }
+
+            $referensi = $noFaktur !== '' ? $noFaktur : trim((string) $this->referensi);
+            if ($referensi === '') {
+                $error[] = "No. Faktur kosong (isi kolom No. Faktur atau isian referensi di form)";
+            } elseif (mb_strlen($referensi) > 100) {
+                $error[] = "No. Faktur maksimal 100 karakter";
+            }
+
             // Cari Obat berdasarkan kode
             $obat = Obat::where('kode_obat', $kodeObat)
                 ->where('is_aktif', true)
@@ -129,8 +158,8 @@ class TransaksiMasukImport implements ToCollection, WithHeadingRow
                 }
 
                 // Validasi: Tanggal ED harus setelah tanggal masuk
-                if ($tanggalEDParsed && $tanggalEDParsed->lt(Carbon::parse($this->tanggalMasuk))) {
-                    $error[] = "Tanggal ED ({$tanggalEDParsed->format('Y-m-d')}) tidak boleh sebelum tanggal masuk ({$this->tanggalMasuk})";
+                if ($tanggalEDParsed && $tanggalMasukParsed && $tanggalEDParsed->lt($tanggalMasukParsed->copy()->startOfDay())) {
+                    $error[] = "Tanggal ED ({$tanggalEDParsed->format('Y-m-d')}) tidak boleh sebelum tanggal masuk ({$tanggalMasukParsed->format('Y-m-d')})";
                 }
 
                 // Validasi: Batch sudah ada untuk obat ini?
@@ -143,7 +172,7 @@ class TransaksiMasukImport implements ToCollection, WithHeadingRow
                 }
 
                 // Jika tidak ada error, tambahkan ke parsed data
-                if (empty($error) && $tanggalEDParsed) {
+                if (empty($error) && $tanggalEDParsed && $tanggalMasukParsed) {
                     $this->parsedData[] = [
                         'row_number' => $rowNumber,
                         'obat_id' => $obat->id,
@@ -151,6 +180,8 @@ class TransaksiMasukImport implements ToCollection, WithHeadingRow
                         'nama_obat' => $obat->nama_obat,
                         'satuan' => $obat->satuan_terkecil,
                         'nomor_batch' => $nomorBatch,
+                        'tanggal_masuk' => $tanggalMasukParsed->format('Y-m-d'),
+                        'referensi' => $referensi,
                         'tanggal_ed' => $tanggalEDParsed->format('Y-m-d'),
                         'jumlah_unit' => (int) $jumlah,
                         'harga_beli_per_satuan' => (float) $hargaPerUnit,

@@ -47,7 +47,8 @@
                                 <li><strong>Harga per Unit</strong> - Harga beli per satuan terkecil</li>
                             </ul>
                         </li>
-                        <li>Input tanggal masuk dan nomor referensi (faktur/DO)</li>
+                        <li>Isi kolom <span class="badge bg-success">hijau</span> (opsional): <strong>Tanggal Masuk</strong> dan <strong>No. Faktur</strong> per baris,
+                            sehingga satu file bisa memuat beberapa faktur dan tanggal. Jika dikosongkan, dipakai isian di form ini</li>
                         <li>Upload file Excel yang sudah diisi</li>
                         <li>Preview data sebelum diproses</li>
                     </ol>
@@ -87,14 +88,14 @@
                         <!-- Tanggal Masuk -->
                         <div class="col-md-6">
                             <label for="tanggal_masuk" class="form-label">
-                                Tanggal Masuk <span class="text-danger">*</span>
+                                Tanggal Masuk (bawaan)
                             </label>
                             <input type="date" 
                                    name="tanggal_masuk" 
                                    id="tanggal_masuk" 
                                    class="form-control @error('tanggal_masuk') is-invalid @enderror"
-                                   value="{{ old('tanggal_masuk', date('Y-m-d')) }}"
-                                   required>
+                                   value="{{ old('tanggal_masuk') }}">
+                            <div class="form-text">Dipakai untuk baris yang kolom Tanggal Masuk-nya kosong.</div>
                             @error('tanggal_masuk')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -103,15 +104,15 @@
                         <!-- Nomor Referensi -->
                         <div class="col-md-6">
                             <label for="referensi" class="form-label">
-                                Nomor Referensi (Faktur/DO) <span class="text-danger">*</span>
+                                Nomor Referensi / Faktur (bawaan)
                             </label>
                             <input type="text" 
                                    name="referensi" 
                                    id="referensi" 
                                    class="form-control @error('referensi') is-invalid @enderror"
                                    value="{{ old('referensi') }}"
-                                   placeholder="Contoh: FAK-2026-001"
-                                   required>
+                                   placeholder="Contoh: FAK-2026-001">
+                            <div class="form-text">Dipakai untuk baris yang kolom No. Faktur-nya kosong.</div>
                             @error('referensi')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror

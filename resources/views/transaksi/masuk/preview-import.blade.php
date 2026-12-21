@@ -51,11 +51,14 @@
                                 <table class="table table-sm mb-0">
                                     <tr>
                                         <td width="40%"><strong>Tanggal Masuk:</strong></td>
-                                        <td>{{ \Carbon\Carbon::parse($tanggalMasuk)->format('d F Y') }}</td>
+                                        <td>
+                                            {{ \Carbon\Carbon::parse($tanggalAwal)->format('d M Y') }}
+                                            @if($tanggalAwal !== $tanggalAkhir) s/d {{ \Carbon\Carbon::parse($tanggalAkhir)->format('d M Y') }} @endif
+                                        </td>
                                     </tr>
                                     <tr>
-                                        <td><strong>No. Referensi:</strong></td>
-                                        <td><span class="badge bg-info">{{ $referensi }}</span></td>
+                                        <td><strong>Jumlah Faktur:</strong></td>
+                                        <td><span class="badge bg-info">{{ $jumlahFaktur }} faktur</span></td>
                                     </tr>
                                 </table>
                             </div>
@@ -97,11 +100,13 @@
                     <table class="table table-bordered table-hover table-preview align-middle">
                         <thead class="table-light">
                             <tr>
-                                <th width="5%" class="text-center">No</th>
-                                <th width="10%">Kode Obat</th>
-                                <th width="25%">Nama Obat</th>
-                                <th width="8%">Satuan</th>
-                                <th width="12%">Nomor Batch</th>
+                                <th width="4%" class="text-center">No</th>
+                                <th width="9%">Tgl Masuk</th>
+                                <th width="10%">No. Faktur</th>
+                                <th width="8%">Kode Obat</th>
+                                <th width="19%">Nama Obat</th>
+                                <th width="7%">Satuan</th>
+                                <th width="10%">Nomor Batch</th>
                                 <th width="10%" class="text-center">Tanggal ED</th>
                                 <th width="8%" class="text-center">Jumlah</th>
                                 <th width="12%" class="text-end">Harga/Unit</th>
@@ -112,6 +117,8 @@
                             @foreach($data as $index => $item)
                                 <tr>
                                     <td class="text-center">{{ $index + 1 }}</td>
+                                    <td><small>{{ \Carbon\Carbon::parse($item['tanggal_masuk'])->format('d M Y') }}</small></td>
+                                    <td><span class="badge bg-info">{{ $item['referensi'] }}</span></td>
                                     <td><strong>{{ $item['kode_obat'] }}</strong></td>
                                     <td>{{ $item['nama_obat'] }}</td>
                                     <td>{{ $item['satuan'] }}</td>
@@ -133,7 +140,7 @@
                         </tbody>
                         <tfoot class="table-light">
                             <tr>
-                                <th colspan="6" class="text-end">Total:</th>
+                                <th colspan="8" class="text-end">Total:</th>
                                 <th class="text-center">
                                     <span class="badge bg-primary">{{ number_format($totalQty) }}</span>
                                 </th>
@@ -156,8 +163,6 @@
                         @csrf
                         <!-- Pass data via hidden fields instead of session -->
                         <input type="hidden" name="encoded_data" value="{{ $encodedData }}">
-                        <input type="hidden" name="tanggal_masuk" value="{{ $tanggalMasuk }}">
-                        <input type="hidden" name="referensi" value="{{ $referensi }}">
                         
                         <button type="submit" class="btn btn-success btn-lg" id="btnProcess">
                             <i class="ri-check-double-line me-1"></i>Proses Import ({{ count($data) }} Item)

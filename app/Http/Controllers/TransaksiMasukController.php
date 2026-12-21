@@ -102,8 +102,8 @@ class TransaksiMasukController extends Controller
     public function previewImport(Request $request)
     {
         $request->validate([
-            'tanggal_masuk' => 'required|date',
-            'referensi' => 'required|string|max:100',
+            'tanggal_masuk' => 'nullable|date', // bawaan untuk baris yang kolom Tanggal Masuk-nya kosong
+            'referensi' => 'nullable|string|max:100', // bawaan untuk baris yang kolom No. Faktur-nya kosong
             'file' => 'required|mimes:xlsx,xls|max:5120', // Max 5MB
         ]);
 
@@ -151,8 +151,9 @@ class TransaksiMasukController extends Controller
 
             return view('transaksi.masuk.preview-import', [
                 'data' => $parsedData,
-                'tanggalMasuk' => $tanggalMasuk,
-                'referensi' => $referensi,
+                'jumlahFaktur' => count(array_unique(array_column($parsedData, 'referensi'))),
+                'tanggalAwal' => min(array_column($parsedData, 'tanggal_masuk')),
+                'tanggalAkhir' => max(array_column($parsedData, 'tanggal_masuk')),
                 'totalNilai' => $totalNilai,
                 'totalQty' => $totalQty,
                 'encodedData' => $encodedData,
@@ -174,17 +175,14 @@ class TransaksiMasukController extends Controller
         // Validasi input
         $request->validate([
             'encoded_data' => 'required|string',
-            'tanggal_masuk' => 'required|date',
-            'referensi' => 'required|string',
         ]);
 
         try {
             // Decode data dari form
             $parsedData = json_decode(base64_decode($request->encoded_data), true);
-            $tanggalMasuk = $request->tanggal_masuk;
-            $referensi = $request->referensi;
 
-            if (!$parsedData || !is_array($parsedData)) {
+            // Tiap item membawa tanggal_masuk & referensi dari preview (kolom Excel atau isian form)
+            if (!$parsedData || !is_array($parsedData) || collect($parsedData)->contains(fn ($i) => empty($i['tanggal_masuk']) || empty($i['referensi']))) {
                 return redirect()->route('transaksi.masuk.import')
                     ->with('error', 'Data tidak valid. Silakan upload ulang file Excel.');
             }
@@ -201,7 +199,7 @@ class TransaksiMasukController extends Controller
                     $batch = BatchObat::create([
                         'obat_id' => $item['obat_id'],
                         'nomor_batch' => $item['nomor_batch'],
-                        'tanggal_masuk' => $tanggalMasuk,
+                        'tanggal_masuk' => $item['tanggal_masuk'],
                         'tanggal_ed' => $item['tanggal_ed'],
                         'harga_beli_per_satuan' => $item['harga_beli_per_satuan'],
                         'stok_awal' => $item['jumlah_unit'],
@@ -213,12 +211,12 @@ class TransaksiMasukController extends Controller
                     
                     TransaksiMutasi::create([
                         'batch_id' => $batch->id,
-                        'tanggal_transaksi' => $tanggalMasuk,
+                        'tanggal_transaksi' => $item['tanggal_masuk'],
                         'tipe_transaksi' => 'MASUK',
                         'jumlah_unit' => $item['jumlah_unit'],
                         'harga_pokok_unit' => $item['harga_beli_per_satuan'],
                         'total_hpp' => $totalHpp,
-                        'referensi' => $referensi,
+                        'referensi' => $item['referensi'],
                         'keterangan' => 'Pembelian/Penerimaan (Import Excel)',
                     ]);
                     
@@ -226,7 +224,9 @@ class TransaksiMasukController extends Controller
                 }
 
                 DB::commit();
-                \App\Models\AuditLog::catat('transaksi.masuk_import', "Import transaksi masuk {$referensi} tgl {$tanggalMasuk}: {$successCount} item, total " . array_sum(array_column($parsedData, 'jumlah_unit')) . ' unit');
+                \App\Models\AuditLog::catat('transaksi.masuk_import', 'Import transaksi masuk ' . implode(', ', array_slice(array_unique(array_column($parsedData, 'referensi')), 0, 5))
+                    . ' tgl ' . min(array_column($parsedData, 'tanggal_masuk')) . ' s/d ' . max(array_column($parsedData, 'tanggal_masuk'))
+                    . ": {$successCount} item, total " . array_sum(array_column($parsedData, 'jumlah_unit')) . ' unit');
                 return redirect()->route('transaksi.masuk.create')
                     ->with('success', 'Import berhasil! Total ' . $successCount . ' item transaksi masuk telah dicatat. Stok bertambah.');
 

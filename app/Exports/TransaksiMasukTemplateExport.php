@@ -39,6 +39,8 @@ class TransaksiMasukTemplateExport implements FromCollection, WithHeadings, With
                     'tanggal_ed' => date('Y-m-d', strtotime('+2 years')), // 2 tahun dari sekarang
                     'jumlah' => ($i + 1) * 10, // Sample: 10, 20, 30
                     'harga_per_unit' => ($i + 1) * 5000, // Sample: 5000, 10000, 15000
+                    'tanggal_masuk' => date('Y-m-d'),
+                    'no_faktur' => 'FAK-CONTOH-' . ($i < 2 ? 1 : 2), // contoh: beberapa faktur dalam satu file
                 ]);
             }
         }
@@ -55,6 +57,8 @@ class TransaksiMasukTemplateExport implements FromCollection, WithHeadings, With
                 'tanggal_ed' => '', // User akan isi (format: YYYY-MM-DD)
                 'jumlah' => '', // User akan isi
                 'harga_per_unit' => '', // User akan isi
+                'tanggal_masuk' => '', // Opsional: kosong = pakai isian form
+                'no_faktur' => '', // Opsional: kosong = pakai isian form
             ]);
         }
 
@@ -68,7 +72,7 @@ class TransaksiMasukTemplateExport implements FromCollection, WithHeadings, With
     {
         return [
             ['TEMPLATE IMPORT TRANSAKSI MASUK (PEMBELIAN)'],
-            ['Petunjuk: 3 baris pertama adalah CONTOH. Anda bisa edit/hapus sample data, lalu isi data baru. Kolom kuning WAJIB diisi. Hapus baris yang tidak digunakan.'],
+            ['Petunjuk: 3 baris pertama adalah CONTOH. Anda bisa edit/hapus sample data, lalu isi data baru. Kolom kuning WAJIB diisi. Kolom hijau (Tanggal Masuk, No. Faktur) opsional: jika kosong dipakai isian di form import, jika terisi dipakai per baris sehingga satu file bisa memuat beberapa faktur/tanggal. Hapus baris yang tidak digunakan.'],
             [''],
             [
                 'No',
@@ -79,6 +83,8 @@ class TransaksiMasukTemplateExport implements FromCollection, WithHeadings, With
                 'Tanggal ED * (YYYY-MM-DD)',
                 'Jumlah *',
                 'Harga per Unit *',
+                'Tanggal Masuk (YYYY-MM-DD)',
+                'No. Faktur',
             ],
         ];
     }
@@ -89,8 +95,10 @@ class TransaksiMasukTemplateExport implements FromCollection, WithHeadings, With
     public function styles(Worksheet $sheet)
     {
         // Merge cells untuk judul
-        $sheet->mergeCells('A1:H1');
-        $sheet->mergeCells('A2:H2');
+        $sheet->mergeCells('A1:J1');
+        $sheet->mergeCells('A2:J2');
+        $sheet->getRowDimension(2)->setRowHeight(45);
+        $sheet->getStyle('A2')->getAlignment()->setWrapText(true);
 
         // Style judul
         $sheet->getStyle('A1')->applyFromArray([
@@ -123,7 +131,7 @@ class TransaksiMasukTemplateExport implements FromCollection, WithHeadings, With
         ]);
 
         // Style header tabel (row 4)
-        $sheet->getStyle('A4:H4')->applyFromArray([
+        $sheet->getStyle('A4:J4')->applyFromArray([
             'font' => [
                 'bold' => true,
                 'color' => ['rgb' => 'FFFFFF'],
@@ -145,7 +153,7 @@ class TransaksiMasukTemplateExport implements FromCollection, WithHeadings, With
         // Border untuk data
         $lastRow = $sheet->getHighestRow();
         if ($lastRow > 4) {
-            $sheet->getStyle('A5:H' . $lastRow)->applyFromArray([
+            $sheet->getStyle('A5:J' . $lastRow)->applyFromArray([
                 'borders' => [
                     'allBorders' => [
                         'borderStyle' => Border::BORDER_THIN,
@@ -159,6 +167,14 @@ class TransaksiMasukTemplateExport implements FromCollection, WithHeadings, With
                 'fill' => [
                     'fillType' => Fill::FILL_SOLID,
                     'startColor' => ['rgb' => 'FFFF00'],
+                ],
+            ]);
+
+            // Kolom hijau muda: opsional (Tanggal Masuk, No. Faktur)
+            $sheet->getStyle('I5:J' . $lastRow)->applyFromArray([
+                'fill' => [
+                    'fillType' => Fill::FILL_SOLID,
+                    'startColor' => ['rgb' => 'C6EFCE'],
                 ],
             ]);
         }
@@ -183,6 +199,8 @@ class TransaksiMasukTemplateExport implements FromCollection, WithHeadings, With
             'F' => 20,
             'G' => 10,
             'H' => 15,
+            'I' => 26,
+            'J' => 20,
         ];
     }
 }
