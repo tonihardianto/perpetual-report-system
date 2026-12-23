@@ -99,6 +99,13 @@ class TransaksiMasukImport implements ToCollection, WithHeadingRow
 
             if (isset($jumlah) && $jumlah <= 0) {
                 $error[] = "Jumlah harus lebih dari 0";
+            } elseif (is_numeric($jumlah)) {
+                // Sisa hitungan rumus Excel (107,999999921) dibulatkan; pecahan asli (4,99) ditolak, jangan dipotong
+                if (abs($jumlah - round($jumlah)) < 0.001 && round($jumlah) >= 1) {
+                    $jumlah = (int) round($jumlah);
+                } else {
+                    $error[] = "Jumlah harus bilangan bulat (di file: " . str_replace('.', ',', (string) (float) $jumlah) . ")";
+                }
             }
 
             // Validasi: Harga wajib ada dan harus angka
@@ -178,6 +185,8 @@ class TransaksiMasukImport implements ToCollection, WithHeadingRow
                         'obat_id' => $obat->id,
                         'kode_obat' => $obat->kode_obat,
                         'nama_obat' => $obat->nama_obat,
+                        // Terisi hanya jika nama di Excel berbeda dari master (kemungkinan salah kode)
+                        'nama_beda' => $this->namaBeda((string) ($row['nama_obat'] ?? ''), $obat->nama_obat),
                         'satuan' => $obat->satuan_terkecil,
                         'nomor_batch' => $nomorBatch,
                         'tanggal_masuk' => $tanggalMasukParsed->format('Y-m-d'),
@@ -200,6 +209,14 @@ class TransaksiMasukImport implements ToCollection, WithHeadingRow
                 ];
             }
         }
+    }
+
+    // Beda huruf besar, spasi, dan tanda baca diabaikan
+    private function namaBeda(string $diFile, string $master): ?string
+    {
+        $rapikan = fn ($s) => preg_replace('/[^a-z0-9]/', '', strtolower($s));
+
+        return $rapikan($diFile) === '' || $rapikan($diFile) === $rapikan($master) ? null : trim($diFile);
     }
 
     /**

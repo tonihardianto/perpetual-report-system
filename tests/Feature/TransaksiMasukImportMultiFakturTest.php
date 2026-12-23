@@ -120,6 +120,30 @@ class TransaksiMasukImportMultiFakturTest extends TestCase
         $this->assertSame('2026-12-07', TransaksiMutasi::first()->tanggal_transaksi->toDateString());
     }
 
+    public function test_jumlah_hampir_bulat_dibulatkan_dan_harga_tampil_dua_desimal(): void
+    {
+        $file = $this->xlsx(self::HEADER, [[1, 'OB1', 'obat ob1', '', 'B1', '2028-01-01', 107.999999921, 103013.2392, '2026-12-01', 'FAK-A']]);
+
+        $preview = $this->preview($file)->assertOk()->assertSee('103.013,24')->assertDontSee('berbeda dengan master');
+        $this->proses($preview)->assertSessionHas('success');
+        $this->assertSame(108, (int) TransaksiMutasi::first()->jumlah_unit);
+    }
+
+    public function test_jumlah_pecahan_ditolak(): void
+    {
+        $file = $this->xlsx(self::HEADER, [[1, 'OB1', '', '', 'B1', '2028-01-01', 4.99, 100, '2026-12-01', 'FAK-A']]);
+
+        $this->preview($file)->assertRedirect()->assertSessionHas('import_errors', fn ($e) => $e[0]['row'] === 5 && str_contains(json_encode($e), 'bilangan bulat (di file: 4,99)'));
+        $this->assertSame(0, BatchObat::count());
+    }
+
+    public function test_nama_berbeda_dari_master_diperingatkan(): void
+    {
+        $file = $this->xlsx(self::HEADER, [[1, 'OB1', 'Kertas EKG', '', 'B1', '2028-01-01', 1, 100, '2026-12-01', 'FAK-A']]);
+
+        $this->preview($file)->assertOk()->assertSee('berbeda dengan master')->assertSee('Kertas EKG');
+    }
+
     public function test_template_punya_kolom_tanggal_masuk_dan_no_faktur(): void
     {
         $header = (new TransaksiMasukTemplateExport())->headings()[3];

@@ -81,7 +81,7 @@
                                     </tr>
                                     <tr>
                                         <td><strong>Total Nilai:</strong></td>
-                                        <td><span class="badge bg-danger">Rp {{ number_format($totalNilai, 0, ',', '.') }}</span></td>
+                                        <td><span class="badge bg-danger">Rp {{ number_format($totalNilai, 2, ',', '.') }}</span></td>
                                     </tr>
                                 </table>
                             </div>
@@ -94,6 +94,19 @@
                     <i class="ri-alert-line me-2"></i>
                     <strong>Perhatian!</strong> Periksa data di bawah ini dengan teliti. Setelah diproses, stok akan langsung bertambah dan data tercatat ke sistem.
                 </div>
+
+                @php($bedaNama = collect($data)->filter(fn ($i) => !empty($i['nama_beda'])))
+                @if($bedaNama->isNotEmpty())
+                    <div class="alert alert-danger" role="alert">
+                        <strong>{{ $bedaNama->count() }} baris: nama obat di Excel berbeda dengan master.</strong>
+                        Stok akan masuk ke obat sesuai <em>kode</em>. Pastikan kodenya benar.
+                        <ul class="mb-0 mt-2" style="max-height: 220px; overflow-y: auto;">
+                            @foreach($bedaNama as $i)
+                                <li>Baris {{ $i['row_number'] }} ({{ $i['kode_obat'] }}): di Excel <strong>{{ $i['nama_beda'] }}</strong>, di master <strong>{{ $i['nama_obat'] }}</strong></li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
                 <!-- Data Table -->
                 <div class="table-responsive">
@@ -120,7 +133,12 @@
                                     <td><small>{{ \Carbon\Carbon::parse($item['tanggal_masuk'])->format('d M Y') }}</small></td>
                                     <td><span class="badge bg-info">{{ $item['referensi'] }}</span></td>
                                     <td><strong>{{ $item['kode_obat'] }}</strong></td>
-                                    <td>{{ $item['nama_obat'] }}</td>
+                                    <td>
+                                        {{ $item['nama_obat'] }}
+                                        @if(!empty($item['nama_beda']))
+                                            <br><small class="text-danger">Di Excel: {{ $item['nama_beda'] }}</small>
+                                        @endif
+                                    </td>
                                     <td>{{ $item['satuan'] }}</td>
                                     <td><span class="badge bg-secondary">{{ $item['nomor_batch'] }}</span></td>
                                     <td class="text-center">
@@ -130,10 +148,10 @@
                                         <span class="badge bg-success">{{ number_format($item['jumlah_unit']) }}</span>
                                     </td>
                                     <td class="text-end">
-                                        <small>Rp {{ number_format($item['harga_beli_per_satuan'], 0, ',', '.') }}</small>
+                                        <small>Rp {{ number_format($item['harga_beli_per_satuan'], 2, ',', '.') }}</small>
                                     </td>
                                     <td class="text-end">
-                                        <strong>Rp {{ number_format($item['total_hpp'], 0, ',', '.') }}</strong>
+                                        <strong>Rp {{ number_format($item['total_hpp'], 2, ',', '.') }}</strong>
                                     </td>
                                 </tr>
                             @endforeach
@@ -146,7 +164,7 @@
                                 </th>
                                 <th></th>
                                 <th class="text-end">
-                                    <strong class="text-danger">Rp {{ number_format($totalNilai, 0, ',', '.') }}</strong>
+                                    <strong class="text-danger">Rp {{ number_format($totalNilai, 2, ',', '.') }}</strong>
                                 </th>
                             </tr>
                         </tfoot>
@@ -191,7 +209,7 @@
             html: `
                 <div class="text-start">
                     <p><strong>Total Item:</strong> {{ count($data) }}</p>
-                    <p><strong>Total Nilai:</strong> Rp {{ number_format($totalNilai, 0, ',', '.') }}</p>
+                    <p><strong>Total Nilai:</strong> Rp {{ number_format($totalNilai, 2, ',', '.') }}</p>
                     <p class="text-warning mb-0">
                         <i class="ri-alert-line me-1"></i>
                         Data akan langsung tercatat ke sistem dan tidak dapat dibatalkan!

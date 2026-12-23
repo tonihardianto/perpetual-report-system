@@ -53,7 +53,7 @@
                                     <td class="text-end">{{ number_format($item->stok_tercatat_sistem) }}</td>
                                     <td class="text-end">{{ number_format($item->stok_fisik) }}</td>
                                     <td class="text-end fw-bold {{ $item->selisih > 0 ? 'text-success' : ($item->selisih < 0 ? 'text-danger' : '') }}">{{ number_format($item->selisih) }}</td>
-                                    <td class="text-end">{{ number_format($item->nilai_selisih) }}</td>
+                                    <td class="text-end">{{ number_format($item->nilai_selisih, 2, ',', '.') }}</td>
                                     <td>{{ $item->catatan }}</td>
                                     <td>{{ $item->tanggal_opname->format('d M Y') }}</td>
                                 </tr>
