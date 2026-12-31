@@ -78,7 +78,7 @@ class StockOpnameController extends Controller
         $donePeriods = StockOpnameHeader::select('bulan', 'tahun')->get();
 
         $bulanTahun = [];
-        $currentDate = Carbon::now();
+        $currentDate = Carbon::now()->startOfMonth(); // tgl 29-31 dikurangi bulan bisa meluber: dobel & ada bulan hilang
 
         // Generate 12 bulan ke belakang dari sekarang
         for ($i = 0; $i <= 12; $i++) {
@@ -658,7 +658,7 @@ class StockOpnameController extends Controller
 
         $donePeriods = StockOpnameHeader::select('bulan', 'tahun')->get();
         $bulanTahun = [];
-        $currentDate = Carbon::now();
+        $currentDate = Carbon::now()->startOfMonth(); // tgl 29-31 dikurangi bulan bisa meluber: dobel & ada bulan hilang
 
         for ($i = 0; $i <= 12; $i++) {
             $date = $currentDate->copy()->subMonths($i);
