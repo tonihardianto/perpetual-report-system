@@ -58,7 +58,7 @@
                 <td style="border:1px solid #000;">{{ $data['batch_no'] }}</td>
                 <td style="border:1px solid #000;">{{ \Carbon\Carbon::parse($data['ed'])->format('d-m-Y') }}</td>
                 <td style="border:1px solid #000;">{{ \Carbon\Carbon::parse($data['tanggal_masuk'])->format('d-m-Y') }}</td>
-                <td style="border:1px solid #000;" class="text-end">{{ number_format($data['hpp_unit'], 2) }}</td>
+                <td style="border:1px solid #000;" class="text-end">{{ $data['hpp_unit'] }}</td>
 
                 {{-- Saldo Awal --}}
                 <td style="border:1px solid #000;" class="text-end">{{ $data['saldo_awal_qty'] }}</td>
@@ -72,23 +72,23 @@
                     @endphp
                     @if ($mutasi)
                         {{-- Masuk --}}
-                        <td style="border:1px solid #000;" class="text-end">{{ number_format($mutasi['masuk_qty'], 0) }}</td>
-                        <td style="border:1px solid #000;" class="text-end">{{ number_format($mutasi['masuk_value'], 2) }}</td>
+                        <td style="border:1px solid #000;" class="text-end">{{ $mutasi['masuk_qty'] }}</td>
+                        <td style="border:1px solid #000;" class="text-end">{{ $mutasi['masuk_value'] }}</td>
 
                         {{-- Keluar --}}
-                        <td style="border:1px solid #000;" class="text-end">{{ number_format($mutasi['keluar_qty'], 0) }}</td>
-                        <td style="border:1px solid #000;" class="text-end">{{ number_format($mutasi['keluar_value'], 2) }}</td>
+                        <td style="border:1px solid #000;" class="text-end">{{ $mutasi['keluar_qty'] }}</td>
+                        <td style="border:1px solid #000;" class="text-end">{{ $mutasi['keluar_value'] }}</td>
 
                         {{-- Sisa Stok --}}
-                        <td style="border:1px solid #000;" class="text-end">{{ number_format($mutasi['penyesuaian_qty'], 0) }}</td>
-                        <td style="border:1px solid #000;" class="text-end">{{ number_format($mutasi['penyesuaian_value'], 2) }}</td>
+                        <td style="border:1px solid #000;" class="text-end">{{ $mutasi['penyesuaian_qty'] }}</td>
+                        <td style="border:1px solid #000;" class="text-end">{{ $mutasi['penyesuaian_value'] }}</td>
                     @else
                         <td style="border:1px solid #000;" class="text-end">0</td>
-                        <td style="border:1px solid #000;" class="text-end">0.00</td>
                         <td style="border:1px solid #000;" class="text-end">0</td>
-                        <td style="border:1px solid #000;" class="text-end">0.00</td>
                         <td style="border:1px solid #000;" class="text-end">0</td>
-                        <td style="border:1px solid #000;" class="text-end">0.00</td>
+                        <td style="border:1px solid #000;" class="text-end">0</td>
+                        <td style="border:1px solid #000;" class="text-end">0</td>
+                        <td style="border:1px solid #000;" class="text-end">0</td>
                     @endif
                 @endfor
             </tr>
